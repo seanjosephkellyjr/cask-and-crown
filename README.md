@@ -1,0 +1,91 @@
+# Cask & Crown
+
+A persistent pixel-art medieval tavernkeeper idle saga for OpenChamber. You run **The Cask & Crown**, a humble alehouse at dusk, and keep pouring while you work on your projects. Leave OpenChamber, come back minutes, hours or days later, and your patrons have kept the trade going.
+
+The saga follows one long career: grow rooms, staff, menu and renown, answer travellers at the door, keep a daily streak, pass the crown to earn ballads and unlock Legend Ledger perks, and climb thirteen ranks from Humble Alekeeper to Greatest Tavernkeeper in All Existence.
+
+## Install
+
+Requirements: OpenChamber `>=2.10.0` with guest extensions enabled. Web, desktop and mobile app runtimes load the extension; VS Code does not load guest extensions.
+
+Install from Git by pasting this repository URL in **Settings → Extensions**, approving the service permission, then enabling the extension:
+
+```text
+https://github.com/seanjosephkellyjr/cask-and-crown.git
+```
+
+Or use the install link on any OpenChamber page:
+
+```markdown
+[Install Cask & Crown](openchamber://extensions/install?url=https%3A%2F%2Fgithub.com%2Fseanjosephkellyjr%2Fcask-and-crown)
+```
+
+The built panel and service bundles are committed, so installing never needs a build step and there are no runtime dependencies to install. The only requested capability is the extension's own local tavern service (`contributes.service`, no `exec` or `sockets` permissions).
+
+Where to find it after enabling:
+
+- **Rail panel**: the Cask & Crown pixel tavern screen, scene animations, upgrade tabs, daily pour and traveller choices.
+- **Work Status section**: a compact Cask & Crown pane drawn by OpenChamber itself, showing crowns, pouring rate, rank progress, a **Tap a round** button and a **Claim daily pour** button when available.
+- **Phone**: the panel is enabled with `panel.mobile: true`, so it appears as a workspace drawer tab; the Work Status section appears in the Status tab without extra opt-in.
+
+## What is in the tavern
+
+- **Pixel scene and pixel UI**: a generated dusk exterior scene with animated walking patrons, bartender, steam, crown and spark; pixel icons for every room, staff role, recipe, fame channel and perk; parchment cards, wood title bars, copper pixel frames and a night-slate background.
+- **Rooms**: Taproom, Courtyard Tables, Hearth Kitchen, Brewery, Wine Cellar, Banquet Hall, Grand Lodge and Royal Pavilion.
+- **Staff**: Tapsters, Cooks, Minstrels and Stewards, each adding a percentage to staff speed.
+- **Menu**: nine recipes from House Ale to Legendary Vintage, multiplying menu value.
+- **Renown**: six fame channels from Hanging Sign to Royal Charter.
+- **Active play**: fresh casks (tap charges regenerate over time), a buzz meter that triggers Golden Hour (double income for a timed window), and the daily First Pour with a streak reward.
+- **Travellers**: opportunities arrive at the door every few minutes with up to three choices; choices can spend or earn crowns, risk stock, or apply a temporary income boost.
+- **Passing the crown**: prestige resets the current run's rooms, staff, menu and renown while keeping career rank, banked ballads and Legend Ledger perks. Ballads add a passive multiplier to every pour and unlock perks such as Patron Memory (longer offline welcome), Overflowing Casks (extra keg charges), Long Golden Hour, Royal Renown and Legendary Cellar.
+- **Idle persistence**: income accrues while you are away, capped at 24 hours by default and extended by Patron Memory. Returning after a minute or more shows a welcome summary. A local calendar-day daily pour keeps a max-seven-day streak.
+
+The balance target is roughly 15–20 hours of optimized idle play to reach the final rank, and comfortably multi-day for casual play. A first crown passing becomes available after roughly 9–16 minutes of active/idle trade. `scripts/balance.ts` simulates the progression.
+
+## Storage and runtime design
+
+- The panel is a static HTML page with a classic bundled script (`panel/main.js`); it has no network access and talks only to its own extension service through `host.serviceRequest`.
+- The service (`service/main.js`) is a loopback Node HTTP server on `127.0.0.1` authenticated with OpenChamber's bearer token. It exposes `/health`, `/state`, `/status`, `/tap`, `/claim-daily`, `/buy`, `/perk`, `/ascend`, `/event` and `/reset`.
+- Game state is one JSON file, `state.json`, under OpenChamber's extension data directory (`OPENCHAMBER_SERVICE_DATA_DIR`, or `~/.local/share/openchamber-cask-crown` when run outside the host). Writes go through a temporary file and rename so updates are atomic. A corrupt file is moved aside as `state.json.corrupt-<timestamp>` with a `.load-error` note and replaced by a fresh game.
+- There is no database, external API, cloud sync or runtime package dependency.
+- Shared pure game logic lives in `shared/engine.ts` and formatting helpers in `shared/format.ts`; the service and panel build from these TypeScript sources. The panel uses a custom pixel theme with its own local assets rather than the host UI kit's look.
+- The Work Status section uses `statusSection.source` (`GET /status`, 5 s interval), so the host draws the compact pane without loading another frame. A status action posts `{ id }` to `/status`; `tap` and `claim-daily` are supported there.
+
+## Build and verify
+
+Bun is used for bundling and tests; the committed `.js` files are what OpenChamber loads.
+
+```bash
+bun run typecheck
+bun run build
+bun run check
+bun test
+```
+
+`bun run build` bundles the panel as a classic IIFE and the service as Node ESM with `openchamber-guest-bundle`. `bun run check` runs `openchamber-guest-check` and verifies the package manifest and built entries. Tests cover engine mechanics, service routes/persistence/status schema and the bundled service entry.
+
+Pixel assets are generated by:
+
+```bash
+python3 scripts/build_scene.py
+python3 scripts/build_icons.py
+```
+
+Both scripts use Pillow and write PNG/SVG assets into `panel/assets/` and the package icon.
+
+## Files
+
+| Path | Role |
+|---|---|
+| `package.json` | OpenChamber extension manifest and scripts |
+| `icon.svg` | Pixel crest used as the rail icon |
+| `panel/index.html`, `panel/style.css`, `panel/main.js` | Pixel tavern panel |
+| `panel/assets/` | Scene, sprite sheet, textures, logo and pixel icons |
+| `service/main.js` | Bundled loopback service |
+| `shared/engine.ts`, `shared/format.ts` | Pure game rules and formatting |
+| `tests/` | Engine, service and bundled-entry tests |
+| `scripts/` | Asset generators and balance simulator |
+
+## License
+
+MIT — see `LICENSE.md`.
