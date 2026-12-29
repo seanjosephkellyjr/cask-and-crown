@@ -362,7 +362,7 @@ ${Hn}`;var es=[["Sx",1e21],["Qi",1e18],["Qa",1e15],["T",1e12],["B",1e9],["M",1e6
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.0</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.0.1</span></div>
 <div id="modal" class="hidden"></div>
 `;function rs(e){let t=b("daily-slot"),o='<img class="pixel-icon" src="./assets/icons/daily.png" alt="First pour">';if(e.daily.claimable){t.innerHTML=`
       <div class="daily-card pixel-card">

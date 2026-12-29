@@ -345,26 +345,39 @@ def build_sprites() -> Image.Image:
         rect(d, 4, 6, 8, 6, cloak)
         rect(d, 5, 7, 2, 3, cloak_hl)
         rect(d, 4, 10, 8, 1, "#b87333")
-        rect(d, 5, 12, 2, 3, pants)
-        rect(d, 9, 12, 2, 3, pants)
-        rect(d, 5, 14, 2, 1, "#221710")
-        rect(d, 9, 14, 2, 1, "#221710")
         rect(d, 3, 0, 1, 2, "#1a120c")
         rect(d, 13, 2, 1, 3, "#1a120c")
+        boot = "#221710"
         if cheer:
+            rect(d, 5, 12, 2, 3, pants)
+            rect(d, 9, 12, 2, 3, pants)
+            rect(d, 5, 14, 2, 1, boot)
+            rect(d, 9, 14, 2, 1, boot)
             rect(d, 2, 3, 2, 4, cloak)
             rect(d, 2, 2, 2, 1, skin)
             rect(d, 12, 3, 2, 4, cloak)
             rect(d, 12, 2, 2, 1, skin)
             rect(d, 14, 1, 1, 3, AMBER)
             rect(d, 13, 1, 2, 1, CREAM)
-        elif frame == 0:
+            # Cheer A lives on row 1 col 3; cheer B on row 2 col 5.
+            sheet.paste(c, cell(3, 1) if variant == 0 else cell(5, 2))
+            return
+        if frame == 0:
             rect(d, 2, 7, 2, 3, cloak)
             rect(d, 2, 10, 1, 2, skin)
+            rect(d, 4, 12, 2, 3, pants)
+            rect(d, 9, 12, 2, 2, pants)
+            rect(d, 4, 14, 2, 1, boot)
+            rect(d, 9, 15, 2, 1, boot)
         else:
             rect(d, 12, 7, 2, 3, cloak)
             rect(d, 13, 10, 1, 2, skin)
-        sheet.paste(c, cell(0 if not cheer else 3, 0))
+            rect(d, 5, 12, 2, 2, pants)
+            rect(d, 10, 12, 2, 3, pants)
+            rect(d, 5, 15, 2, 1, boot)
+            rect(d, 10, 14, 2, 1, boot)
+        # Patron A/B/C walk frames occupy row 0 cols 0-5: variant*2 + frame.
+        sheet.paste(c, cell(variant * 2 + frame, 0))
     # row 0: patron A/B/C walk frames; cheer variants in row 2 col 4-5
     draw_patron(0, 0)
     draw_patron(1, 0)
@@ -404,7 +417,7 @@ def build_sprites() -> Image.Image:
         rect(d, 12, 9, 2, 2, cloak)
         rect(d, 13, 10, 2, 2, AMBER)
         rect(d, 13, 9, 2, 1, CREAM)
-        sheet.paste(c, cell(2, 1))
+        sheet.paste(c, cell(2, 1) if variant == 0 else cell(4, 2))
     draw_seated(0)
     draw_patron(0, 0, cheer=True)
     # mug
