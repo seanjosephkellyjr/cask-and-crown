@@ -506,14 +506,18 @@ describe('passing the crown and Legend Ledger', () => {
     expect(rankInfo(fresh()).title).toBe('Humble Alekeeper');
   });
 
-  test('absurd crown totals format with compact suffixes', () => {
+  test('absurd crown totals format with readable denomination names', () => {
     expect(formatGold(1e12)).toBe('1.00T');
-    expect(formatGold(1e15)).toBe('1.00Qa');
-    expect(formatGold(1e18)).toBe('1.00Qi');
-    expect(formatGold(1e20)).toBe('100Qi');
-    expect(formatGold(1e21)).toBe('1.00Sx');
-    expect(formatGold(1e24)).toBe('1.00Sp');
-    expect(formatGold(1e48)).toBe('1.00Sd');
+    expect(formatGold(1e15)).toBe('1.00 quadrillion');
+    expect(formatGold(1e18)).toBe('1.00 quintillion');
+    expect(formatGold(1e20)).toBe('100 quintillion');
+    expect(formatGold(1e21)).toBe('1.00 sextillion');
+    expect(formatGold(1e24)).toBe('1.00 septillion');
+    expect(formatGold(1e48)).toBe('1.00 quindecillion');
+    expect(formatGold(1e51)).toBe('1.00 sexdecillion');
+    expect(formatGold(1e63)).toBe('1.00 vigintillion');
+    expect(formatGold(1.5e63)).toBe('1.50 vigintillion');
+    expect(formatGold(1e67)).toBe('1.00e+67');
   });
 
   test('rank progression reaches the final title', () => {

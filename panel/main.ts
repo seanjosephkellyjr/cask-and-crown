@@ -217,7 +217,7 @@ const SKELETON = `
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.1.0</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.1.1</span></div>
 <div id="modal" class="hidden"></div>
 `;
 

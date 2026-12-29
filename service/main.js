@@ -8,19 +8,25 @@ import fs from "node:fs";
 import path from "node:path";
 
 // shared/format.ts
-var SUFFIXES = [
-  ["Sd", 1e48],
-  ["Qn", 1e45],
-  ["Qd", 1e42],
-  ["Td", 1e39],
-  ["Ud", 1e36],
-  ["Dc", 1e33],
-  ["No", 1e30],
-  ["Oc", 1e27],
-  ["Sp", 1e24],
-  ["Sx", 1e21],
-  ["Qi", 1000000000000000000],
-  ["Qa", 1000000000000000],
+var MAX_NAMED_VALUE = 1e66;
+var DENOMINATIONS = [
+  [" vigintillion", 1e63],
+  [" novemdecillion", 1e60],
+  [" octodecillion", 1e57],
+  [" septendecillion", 1e54],
+  [" sexdecillion", 1e51],
+  [" quindecillion", 1e48],
+  [" quattuordecillion", 1e45],
+  [" tredecillion", 1e42],
+  [" duodecillion", 1e39],
+  [" undecillion", 1e36],
+  [" decillion", 1e33],
+  [" nonillion", 1e30],
+  [" octillion", 1e27],
+  [" septillion", 1e24],
+  [" sextillion", 1e21],
+  [" quintillion", 1000000000000000000],
+  [" quadrillion", 1000000000000000],
   ["T", 1000000000000],
   ["B", 1e9],
   ["M", 1e6],
@@ -35,15 +41,15 @@ function compactParts(value, decimalsSmall) {
     const rounded = decimalsSmall ? Math.round(abs * 10) / 10 : Math.floor(abs);
     return `${sign}${rounded}`;
   }
-  for (const [suffix, unit] of SUFFIXES) {
+  if (abs > MAX_NAMED_VALUE)
+    return `${sign}${abs.toExponential(2)}`;
+  for (const [suffix, unit] of DENOMINATIONS) {
     if (abs >= unit) {
       const scaled = abs / unit;
       const digits = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
       return `${sign}${scaled.toFixed(digits)}${suffix}`;
     }
   }
-  if (abs > 1e48)
-    return `${sign}${abs.toExponential(2)}`;
   return `${sign}${abs}`;
 }
 function formatGold(value) {

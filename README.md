@@ -31,6 +31,7 @@ Where to find it after enabling:
 ## What is in the tavern
 
 - **Pixel scene and pixel UI**: a generated dusk exterior scene with animated walking patrons, bartender, steam, crown and spark; pixel icons for every room, staff role, recipe, fame channel and perk; parchment cards, wood title bars, copper pixel frames and a night-slate background.
+- **Readable crown denominations**: familiar `K`, `M`, `B` and `T` codes below quadrillion, then full short-scale names from `quadrillion` through `vigintillion` (no cryptic mixed-case codes), with scientific notation beyond the vigintillion range.
 - **Rooms**: twenty-three rooms from the Taproom, Courtyard Tables, Hearth Kitchen, Brewery, Wine Cellar, Banquet Hall, Grand Lodge and Royal Pavilion through the Gilded Gallery, Crown Conservatory, Royal Menagerie, Starlit Observatory, Celestial Sanctum, Realm-Spanning Hall, Hall of Eternal Legends, Pavilion of All Existence, Banquet of the Cosmos, Cellar of Infinite Vintages, Hall of Every Feast, Tavern of All Existence, Pantry Beyond Time, The First Pour Singularity and The Eternal Taproom.
 - **Staff**: twelve roles from Tapsters, Cooks, Minstrels and Stewards up to Stewards of All Existence, each adding a percentage to staff speed.
 - **Menu**: nineteen recipes from House Ale to Absolute Vintage, multiplying menu value.

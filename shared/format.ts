@@ -1,18 +1,27 @@
 // Shared number and duration formatting for the service and panel.
 
-const SUFFIXES: Array<[string, number]> = [
-  ['Sd', 1e48],
-  ['Qn', 1e45],
-  ['Qd', 1e42],
-  ['Td', 1e39],
-  ['Ud', 1e36],
-  ['Dc', 1e33],
-  ['No', 1e30],
-  ['Oc', 1e27],
-  ['Sp', 1e24],
-  ['Sx', 1e21],
-  ['Qi', 1e18],
-  ['Qa', 1e15],
+// Familiar short codes stay compact below quadrillion; larger crowns use the
+// full short-scale denomination name so no mixed-case code needs decoding.
+const MAX_NAMED_VALUE = 1e66;
+
+const DENOMINATIONS: Array<[string, number]> = [
+  [' vigintillion', 1e63],
+  [' novemdecillion', 1e60],
+  [' octodecillion', 1e57],
+  [' septendecillion', 1e54],
+  [' sexdecillion', 1e51],
+  [' quindecillion', 1e48],
+  [' quattuordecillion', 1e45],
+  [' tredecillion', 1e42],
+  [' duodecillion', 1e39],
+  [' undecillion', 1e36],
+  [' decillion', 1e33],
+  [' nonillion', 1e30],
+  [' octillion', 1e27],
+  [' septillion', 1e24],
+  [' sextillion', 1e21],
+  [' quintillion', 1e18],
+  [' quadrillion', 1e15],
   ['T', 1e12],
   ['B', 1e9],
   ['M', 1e6],
@@ -27,18 +36,18 @@ function compactParts(value: number, decimalsSmall: boolean): string {
     const rounded = decimalsSmall ? Math.round(abs * 10) / 10 : Math.floor(abs);
     return `${sign}${rounded}`;
   }
-  for (const [suffix, unit] of SUFFIXES) {
+  if (abs > MAX_NAMED_VALUE) return `${sign}${abs.toExponential(2)}`;
+  for (const [suffix, unit] of DENOMINATIONS) {
     if (abs >= unit) {
       const scaled = abs / unit;
       const digits = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
       return `${sign}${scaled.toFixed(digits)}${suffix}`;
     }
   }
-  if (abs > 1e48) return `${sign}${abs.toExponential(2)}`;
   return `${sign}${abs}`;
 }
 
-/** Whole crowns for display: exact below 1,000, compact with suffixes above. */
+/** Whole crowns for display: exact below 1,000, short codes below quadrillion, full denomination names above. */
 export function formatGold(value: number): string {
   if (!Number.isFinite(value)) return '—';
   const sign = value < 0 ? '-' : '';
