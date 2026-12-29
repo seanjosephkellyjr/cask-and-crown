@@ -217,7 +217,7 @@ const SKELETON = `
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.0.1</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.1.0</span></div>
 <div id="modal" class="hidden"></div>
 `;
 
@@ -328,7 +328,7 @@ function renderBuffs(s: GameSnapshot): void {
   const container = byId<HTMLElement>('buffs');
   const chips: string[] = [];
   if (s.keg.goldenHourActive) {
-    chips.push(`<span class="buff-chip golden">Golden Hour ×2 · ${formatDuration(s.keg.goldenHourRemainingSec)} left</span>`);
+    chips.push(`<span class="buff-chip golden">Golden Hour ${formatMult(s.incomeBreakdown.goldenHourMult)} · ${formatDuration(s.keg.goldenHourRemainingSec)} left</span>`);
   }
   if (s.activeBuff) {
     chips.push(`<span class="buff-chip">${esc(s.activeBuff.label)} ${formatMult(s.activeBuff.mult)} · ${formatDuration(s.activeBuff.remainingSec)} left</span>`);
@@ -352,7 +352,7 @@ function renderTap(s: GameSnapshot): void {
     : `Next cask ${formatDuration(s.keg.nextChargeSec)}`;
   const goldenNote = byId<HTMLElement>('golden-note');
   if (s.keg.goldenHourActive) {
-    goldenNote.textContent = `Golden Hour ×2 · ${formatDuration(s.keg.goldenHourRemainingSec)} left`;
+    goldenNote.textContent = `Golden Hour ${formatMult(s.incomeBreakdown.goldenHourMult)} · ${formatDuration(s.keg.goldenHourRemainingSec)} left`;
     goldenNote.classList.remove('hidden');
   } else {
     goldenNote.classList.add('hidden');
@@ -363,7 +363,7 @@ function renderTap(s: GameSnapshot): void {
 function renderHud(s: GameSnapshot): void {
   byId<HTMLElement>('rank-chip').textContent = s.rank.title;
   byId<HTMLElement>('gold-value').textContent = formatGold(s.gold);
-  byId<HTMLElement>('gold-sub').textContent = s.keg.goldenHourActive ? 'Golden Hour ×2 active' : 'Tavern purse';
+  byId<HTMLElement>('gold-sub').textContent = s.keg.goldenHourActive ? `Golden Hour ${formatMult(s.incomeBreakdown.goldenHourMult)} active` : 'Tavern purse';
   byId<HTMLElement>('rate-value').textContent = `+${formatRate(s.incomePerSec)}/s`;
   byId<HTMLElement>('rate-sub').textContent = s.activeBuff ? `${s.activeBuff.label} ${formatMult(s.activeBuff.mult)}` : 'per second';
   const rankValue = byId<HTMLElement>('rank-value');
@@ -379,7 +379,7 @@ function renderHud(s: GameSnapshot): void {
   const stage = byId<HTMLElement>('scene-stage');
   stage.classList.toggle('scene-golden', s.keg.goldenHourActive);
   let sceneStatus = 'Evening trade';
-  if (s.keg.goldenHourActive) sceneStatus = 'Golden Hour · ×2 pours';
+  if (s.keg.goldenHourActive) sceneStatus = `Golden Hour · ${formatMult(s.incomeBreakdown.goldenHourMult)} pours`;
   else if (s.event) sceneStatus = 'A traveller waits at the door';
   else if (s.activeBuff) sceneStatus = `${s.activeBuff.label} ${formatMult(s.activeBuff.mult)}`;
   byId<HTMLElement>('scene-status').textContent = sceneStatus;
@@ -556,7 +556,7 @@ function fameCards(s: GameSnapshot): string {
 function perkEffect(perkId: string, effect: number, s: GameSnapshot): string {
   switch (perkId) {
     case 'eternalTaproom':
-      return `Each level adds ${formatPercent(effect)} to your ballad multiplier.`;
+      return `Each level adds ${formatPercent(effect)} more to the ballad bonus.`;
     case 'patronMemory':
       return `Offline welcome cap +${Math.round(effect)}h per level (now ${formatDuration(s.offlineCapSec)}).`;
     case 'overflowingCasks':
@@ -567,6 +567,8 @@ function perkEffect(perkId: string, effect: number, s: GameSnapshot): string {
       return `+${formatPercent(effect)} ballads earned per level.`;
     case 'legendaryCellar':
       return `Menu multiplier +${formatPercent(effect)} per level.`;
+    case 'goldenLegacy':
+      return `Golden Hour pays ${formatPercent(effect)} more per level (now ${formatMult(s.keg.goldenHourMult)}).`;
     default:
       return `Each level adds ${formatPercent(effect)}.`;
   }

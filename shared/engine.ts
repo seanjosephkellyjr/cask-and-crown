@@ -20,7 +20,7 @@ export const EVENT_INTERVAL_MS = 240_000;
 export const EVENT_EXPIRE_MS = 180_000;
 export const EVENT_COOLDOWN_MS = 180_000;
 export const PRESTIGE_BASE = 500_000;
-export const PRESTIGE_EXPONENT = 0.4;
+export const PRESTIGE_EXPONENT = 0.58;
 export const PRESTIGE_CAREER_FRACTION = 0.10;
 export const BALLAD_PASSIVE_BONUS = 1.0;
 
@@ -114,6 +114,21 @@ export const FACILITIES: FacilityDef[] = [
   { id: 'banquet', name: 'Banquet Hall', blurb: 'Long tables, banners and a roaring fire for whole companies at once.', icon: 'facility-banquet', baseOutput: 55, baseCost: 8500, growth: 2.40, unlockAt: 22000, startLevel: 0 },
   { id: 'lodge', name: 'Grand Lodge', blurb: 'Private parlours, musicians and a courtyard stable for the realm\'s elite.', icon: 'facility-lodge', baseOutput: 100, baseCost: 26000, growth: 2.50, unlockAt: 70000, startLevel: 0 },
   { id: 'pavilion', name: 'Royal Pavilion', blurb: 'A palace of feast and festival built beside your humble taproom.', icon: 'facility-pavilion', baseOutput: 180, baseCost: 80000, growth: 2.60, unlockAt: 250000, startLevel: 0 },
+  { id: 'gallery', name: 'Gilded Gallery', blurb: 'A hall hung with golden tapestries where wealthy patrons linger over rare pours.', icon: 'facility-gallery', baseOutput: 260, baseCost: 250000, growth: 2.65, unlockAt: 1000000, startLevel: 0 },
+  { id: 'conservatory', name: 'Crown Conservatory', blurb: 'Glass domes, rare orchards and court musicians keep the crown\u2019s guests pouring all evening.', icon: 'facility-conservatory', baseOutput: 360, baseCost: 800000, growth: 2.70, unlockAt: 5000000, startLevel: 0 },
+  { id: 'menagerie', name: 'Royal Menagerie', blurb: 'A grand court of taprooms and parlours built for visiting lords and their whole households.', icon: 'facility-menagerie', baseOutput: 500, baseCost: 2600000, growth: 2.75, unlockAt: 25000000, startLevel: 0 },
+  { id: 'observatory', name: 'Starlit Observatory', blurb: 'A tower-top feast hall where travelling astronomers and poets toast the night sky.', icon: 'facility-observatory', baseOutput: 680, baseCost: 8500000, growth: 2.80, unlockAt: 100000000, startLevel: 0 },
+  { id: 'sanctum', name: 'Celestial Sanctum', blurb: 'A floating hall of lanterns and silver casks for guests who have outgrown mortal taverns.', icon: 'facility-sanctum', baseOutput: 900, baseCost: 28000000, growth: 2.85, unlockAt: 500000000, startLevel: 0 },
+  { id: 'realmhall', name: 'Realm-Spanning Hall', blurb: 'Rooms that open onto every kingdom at once; stewards pour for a thousand tables.', icon: 'facility-realmhall', baseOutput: 1200, baseCost: 95000000, growth: 2.90, unlockAt: 2000000000, startLevel: 0 },
+  { id: 'chronicle', name: 'Hall of Eternal Legends', blurb: 'Every tale ever told about your alehouse becomes a banquet in this living hall.', icon: 'facility-chronicle', baseOutput: 1600, baseCost: 320000000, growth: 2.95, unlockAt: 10000000000, startLevel: 0 },
+  { id: 'infinity', name: 'Pavilion of All Existence', blurb: 'A palace beyond the horizon where every patron who ever lived raises a cup to your name.', icon: 'facility-infinity', baseOutput: 2200, baseCost: 1100000000, growth: 3.00, unlockAt: 100000000000, startLevel: 0 },
+  { id: 'cosmic', name: 'Banquet of the Cosmos', blurb: 'Long tables set across constellations, lit by stars and poured from comet casks.', icon: 'facility-cosmic', baseOutput: 2900, baseCost: 4000000000, growth: 3.05, unlockAt: 1000000000000, startLevel: 0 },
+  { id: 'quantum', name: 'Cellar of Infinite Vintages', blurb: 'A cellar with a barrel for every possible year, aged in parallel until each pour is perfect.', icon: 'facility-quantum', baseOutput: 3800, baseCost: 15000000000, growth: 3.10, unlockAt: 10000000000000, startLevel: 0 },
+  { id: 'multiverse', name: 'Hall of Every Feast', blurb: 'Every feast that could ever happen, served side by side in one impossibly wide hall.', icon: 'facility-multiverse', baseOutput: 5000, baseCost: 50000000000, growth: 3.15, unlockAt: 100000000000000, startLevel: 0 },
+  { id: 'existence', name: 'Tavern of All Existence', blurb: 'A single taproom that contains every alehouse, every patron and every pour ever imagined.', icon: 'facility-existence', baseOutput: 6800, baseCost: 180000000000, growth: 3.20, unlockAt: 1000000000000000, startLevel: 0 },
+  { id: 'beyond', name: 'Pantry Beyond Time', blurb: 'Casks that pour before they are tapped; kitchens that cook tomorrow\u2019s feast yesterday.', icon: 'facility-beyond', baseOutput: 9000, baseCost: 600000000000, growth: 3.25, unlockAt: 10000000000000000, startLevel: 0 },
+  { id: 'singularity', name: 'The First Pour Singularity', blurb: 'All taverns, all feasts and all ages pour into one infinite tankard.', icon: 'facility-singularity', baseOutput: 12000, baseCost: 2000000000000, growth: 3.30, unlockAt: 100000000000000000, startLevel: 0 },
+  { id: 'eternalhall', name: 'The Eternal Taproom', blurb: 'The taproom that always was and always will be; its doors open onto every existence.', icon: 'facility-eternalhall', baseOutput: 16000, baseCost: 8000000000000, growth: 3.35, unlockAt: 1000000000000000000, startLevel: 0 },
 ];
 
 export const STAFF: StaffDef[] = [
@@ -121,6 +136,14 @@ export const STAFF: StaffDef[] = [
   { id: 'cook', name: 'Cooks', blurb: 'A busy kitchen serves every patron faster and fuller.', icon: 'staff-cook', effect: 0.08, baseCost: 260, growth: 2.00, unlockAt: 180 },
   { id: 'minstrel', name: 'Minstrels', blurb: 'Music keeps cups raised and feet tapping.', icon: 'staff-minstrel', effect: 0.10, baseCost: 520, growth: 2.10, unlockAt: 600 },
   { id: 'steward', name: 'Stewards', blurb: 'One trusted keeper runs the books, the stores and the doors.', icon: 'staff-steward', effect: 0.14, baseCost: 1800, growth: 2.20, unlockAt: 2500 },
+  { id: 'ambassador', name: 'Royal Ambassadors', blurb: 'Silver-tongued hosts turn every passing traveller into a devoted patron.', icon: 'staff-ambassador', effect: 0.08, baseCost: 8500, growth: 2.35, unlockAt: 25000 },
+  { id: 'brewmaster', name: 'Master Brewers', blurb: 'Whole guilds of brewers keep copper kettles singing day and night.', icon: 'staff-brewmaster', effect: 0.10, baseCost: 38000, growth: 2.45, unlockAt: 100000 },
+  { id: 'orchestrator', name: 'Feast Orchestrators', blurb: 'A team that plans every banquet, dance and royal visit down to the last mug.', icon: 'staff-orchestrator', effect: 0.12, baseCost: 220000, growth: 2.55, unlockAt: 1000000 },
+  { id: 'archsteward', name: 'Arch-Stewards', blurb: 'Keepers of the entire estate, balancing ledgers across a dozen halls at once.', icon: 'staff-archsteward', effect: 0.14, baseCost: 1600000, growth: 2.65, unlockAt: 10000000 },
+  { id: 'cosmichost', name: 'Cosmic Hosts', blurb: 'Guides from the constellations pour welcome cups to guests from other worlds.', icon: 'staff-cosmichost', effect: 0.16, baseCost: 12000000, growth: 2.75, unlockAt: 100000000 },
+  { id: 'legendkeeper', name: 'Legend Keepers', blurb: 'Chroniclers who turn every pour into a tale that fills every hall in creation.', icon: 'staff-legendkeeper', effect: 0.18, baseCost: 90000000, growth: 2.85, unlockAt: 1000000000 },
+  { id: 'eternalsteward', name: 'Eternal Stewards', blurb: 'Stewards drawn from every age of existence keep the eternal taproom flowing.', icon: 'staff-eternalsteward', effect: 0.20, baseCost: 650000000, growth: 2.95, unlockAt: 10000000000 },
+  { id: 'transcendent', name: 'Stewards of All Existence', blurb: 'Hosts beyond time who pour for every patron who ever lived or ever will.', icon: 'staff-transcendent', effect: 0.24, baseCost: 5000000000, growth: 3.05, unlockAt: 100000000000 },
 ];
 
 export const MENU: MenuDef[] = [
@@ -133,6 +156,16 @@ export const MENU: MenuDef[] = [
   { id: 'wine', name: 'Fine Wine', blurb: 'Vintages sealed in wax and served in silver cups.', icon: 'menu-wine', mult: 1.14, cost: 40000, unlockAt: 25000, startUnlocked: false },
   { id: 'banquet', name: 'Royal Banquet', blurb: 'A full course for crowned heads and their retinues.', icon: 'menu-banquet', mult: 1.16, cost: 120000, unlockAt: 60000, startUnlocked: false },
   { id: 'vintage', name: 'Legendary Vintage', blurb: 'A cask of ages whose name is whispered in every hall.', icon: 'menu-vintage', mult: 1.20, cost: 350000, unlockAt: 150000, startUnlocked: false },
+  { id: 'gilded', name: 'Gilded Ale', blurb: 'House ale poured from gold-leaf tankards, served only to patrons with a royal purse.', icon: 'menu-gilded', mult: 1.08, cost: 1100000, unlockAt: 500000, startUnlocked: false },
+  { id: 'ambrosia', name: 'Ambrosia of the Court', blurb: 'A honeyed cordial said to be served at the court of every crowned head.', icon: 'menu-ambrosia', mult: 1.09, cost: 4000000, unlockAt: 2000000, startUnlocked: false },
+  { id: 'elixir', name: 'Elixir of Ages', blurb: 'A barrel aged in every year of history at once; one sip tastes like a lifetime.', icon: 'menu-elixir', mult: 1.10, cost: 14000000, unlockAt: 7000000, startUnlocked: false },
+  { id: 'stellar', name: 'Stellar Vintage', blurb: 'Vintages pressed from starlight grapes, chilled by comet tails.', icon: 'menu-stellar', mult: 1.11, cost: 55000000, unlockAt: 25000000, startUnlocked: false },
+  { id: 'cosmic', name: 'Cosmic Feast', blurb: 'A feast course drawn from the skies, served in dishes carved from moons.', icon: 'menu-cosmic', mult: 1.12, cost: 220000000, unlockAt: 100000000, startUnlocked: false },
+  { id: 'timeless', name: 'Timeless Banquet', blurb: 'A banquet that has already been eaten and is still being served, endlessly.', icon: 'menu-timeless', mult: 1.13, cost: 900000000, unlockAt: 400000000, startUnlocked: false },
+  { id: 'existential', name: 'Banquet of All Existence', blurb: 'Every dish that could exist appears on one table, served to every guest ever born.', icon: 'menu-existential', mult: 1.14, cost: 4000000000, unlockAt: 2000000000, startUnlocked: false },
+  { id: 'eternal', name: 'Eternal First Pour', blurb: 'The first mug ever poured, refilled forever with ale from the dawn of creation.', icon: 'menu-eternal', mult: 1.15, cost: 25000000000, unlockAt: 10000000000, startUnlocked: false },
+  { id: 'infinite', name: 'Infinite Feast', blurb: 'A feast with no last course and no closing hour; guests arrive from every possible world.', icon: 'menu-infinite', mult: 1.16, cost: 150000000000, unlockAt: 100000000000, startUnlocked: false },
+  { id: 'absolute', name: 'Absolute Vintage', blurb: 'The wine that defines wine across all creation, sealed in a cask older than time.', icon: 'menu-absolute', mult: 1.18, cost: 900000000000, unlockAt: 1000000000000, startUnlocked: false },
 ];
 
 export const FAME: FameDef[] = [
@@ -142,15 +175,23 @@ export const FAME: FameDef[] = [
   { id: 'road', name: 'Merchant Road', blurb: 'Caravans turn off the highway to water their horses at your trough.', icon: 'fame-road', effect: 0.12, baseCost: 1200, growth: 2.20, unlockAt: 1800 },
   { id: 'festival', name: 'Annual Festival', blurb: 'A week of dances, roast meat and banners draws the whole valley.', icon: 'fame-festival', effect: 0.16, baseCost: 4200, growth: 2.30, unlockAt: 6000 },
   { id: 'charter', name: 'Royal Charter', blurb: 'A wax seal names your tavern as a place fit for the crown.', icon: 'fame-charter', effect: 0.20, baseCost: 19000, growth: 2.40, unlockAt: 20000 },
+  { id: 'legend', name: 'Living Legend', blurb: 'Travellers speak of your taproom as though you were already a figure from old tales.', icon: 'fame-legend', effect: 0.08, baseCost: 110000, growth: 2.50, unlockAt: 100000 },
+  { id: 'chronicle', name: 'Realm Chronicles', blurb: 'Every court scribe records your feasts, so distant lords seek out your door.', icon: 'fame-chronicle', effect: 0.10, baseCost: 360000, growth: 2.55, unlockAt: 500000 },
+  { id: 'myth', name: 'Myths of Ages', blurb: 'Your alehouse becomes a story told in every age, from village fires to royal halls.', icon: 'fame-myth', effect: 0.12, baseCost: 1300000, growth: 2.65, unlockAt: 2000000 },
+  { id: 'cosmicrenown', name: 'Cosmic Renown', blurb: 'Constellations rearrange themselves around your banner, and star-guests arrive for supper.', icon: 'fame-cosmicrenown', effect: 0.15, baseCost: 6500000, growth: 2.75, unlockAt: 10000000 },
+  { id: 'eternalfame', name: 'Eternal Renown', blurb: 'Every generation remembers your name before it is born, and arrives at opening hour.', icon: 'fame-eternalfame', effect: 0.18, baseCost: 32000000, growth: 2.85, unlockAt: 50000000 },
+  { id: 'existrenown', name: 'Renown of All Existence', blurb: 'All worlds know your sign, your ale and your welcome; travellers cross creation for a mug.', icon: 'fame-existrenown', effect: 0.22, baseCost: 160000000, growth: 2.95, unlockAt: 250000000 },
+  { id: 'transcend', name: 'Transcendent Renown', blurb: 'Your name rings through every reality and beyond, calling guests from outside existence.', icon: 'fame-transcend', effect: 0.28, baseCost: 800000000, growth: 3.05, unlockAt: 1000000000 },
 ];
 
 export const PERKS: PerkDef[] = [
-  { id: 'eternalTaproom', name: 'Eternal Taproom', blurb: 'Every ballad sung about you adds a little more to every pour.', icon: 'perk-eternal', effect: 0.12, baseCost: 1, growth: 2, maxLevel: 15 },
-  { id: 'patronMemory', name: 'Patron Memory', blurb: 'Patrons keep pouring while you are away. Adds 12 hours to the offline welcome.', icon: 'perk-memory', effect: 12, baseCost: 2, growth: 2, maxLevel: 4 },
-  { id: 'overflowingCasks', name: 'Overflowing Casks', blurb: 'Extra fresh casks by the door. Adds one keg charge.', icon: 'perk-casks', effect: 1, baseCost: 2, growth: 2, maxLevel: 3 },
-  { id: 'longGoldenHour', name: 'Long Golden Hour', blurb: 'A rush of golden trade lasts 10 seconds longer.', icon: 'perk-golden', effect: 10, baseCost: 2, growth: 2, maxLevel: 5 },
-  { id: 'royalRenown', name: 'Royal Renown', blurb: 'Each passing of the crown earns 10% more ballads.', icon: 'perk-renown', effect: 0.10, baseCost: 3, growth: 2, maxLevel: 5 },
-  { id: 'legendaryCellar', name: 'Legendary Cellar', blurb: 'A cellar stocked for kings multiplies your menu value by 6% per level.', icon: 'perk-cellar', effect: 0.06, baseCost: 4, growth: 2, maxLevel: 10 },
+  { id: 'eternalTaproom', name: 'Eternal Taproom', blurb: 'Every ballad sung about you adds 12% more to the ballad bonus of every pour per level.', icon: 'perk-eternal', effect: 0.12, baseCost: 1, growth: 2, maxLevel: 25 },
+  { id: 'patronMemory', name: 'Patron Memory', blurb: 'Patrons keep pouring while you are away. Adds 12 hours to the offline welcome per level.', icon: 'perk-memory', effect: 12, baseCost: 2, growth: 2, maxLevel: 8 },
+  { id: 'overflowingCasks', name: 'Overflowing Casks', blurb: 'Extra fresh casks by the door. Adds one keg charge per level.', icon: 'perk-casks', effect: 1, baseCost: 2, growth: 2, maxLevel: 6 },
+  { id: 'longGoldenHour', name: 'Long Golden Hour', blurb: 'A rush of golden trade lasts 10 seconds longer per level.', icon: 'perk-golden', effect: 10, baseCost: 2, growth: 2, maxLevel: 10 },
+  { id: 'royalRenown', name: 'Royal Renown', blurb: 'Each passing of the crown earns 10% more ballads per level.', icon: 'perk-renown', effect: 0.10, baseCost: 3, growth: 2, maxLevel: 8 },
+  { id: 'legendaryCellar', name: 'Legendary Cellar', blurb: 'A cellar stocked for kings multiplies your menu value by 6% per level.', icon: 'perk-cellar', effect: 0.06, baseCost: 4, growth: 2, maxLevel: 20 },
+  { id: 'goldenLegacy', name: 'Golden Legacy', blurb: 'Golden Hour pours an extra 25% crowns per level, from double up to fourfold.', icon: 'perk-legacy', effect: 0.25, baseCost: 4, growth: 2, maxLevel: 8 },
 ];
 
 export const RANKS: RankDef[] = [
@@ -166,7 +207,19 @@ export const RANKS: RankDef[] = [
   { title: 'Cosmic Sovereign', threshold: 500000000 },
   { title: 'Celestial Host', threshold: 2000000000 },
   { title: 'Eternal Legend', threshold: 10000000000 },
-  { title: 'Greatest Tavernkeeper in All Existence', threshold: 100000000000 },
+  { title: 'Crown of Ages', threshold: 100000000000 },
+  { title: 'Lord of Endless Tables', threshold: 1e12 },
+  { title: 'Architect of Infinite Feasts', threshold: 1e13 },
+  { title: 'Keeper of the Bottomless Cellar', threshold: 1e14 },
+  { title: 'Emperor of All Ale', threshold: 1e15 },
+  { title: 'Dynasty of the Golden Cask', threshold: 1e16 },
+  { title: 'Saga of the First Pour', threshold: 1e17 },
+  { title: 'Tavernkeeper of the Void', threshold: 1e18 },
+  { title: 'Host of the Cosmic Inn', threshold: 1e19 },
+  { title: 'Steward of All Creation', threshold: 1e20 },
+  { title: 'Sovereign of Every Age', threshold: 2e20 },
+  { title: 'Overlord of All Realms', threshold: 5e20 },
+  { title: 'Greatest Tavernkeeper in All Existence', threshold: 1e21 },
 ];
 
 export const EVENTS: EventDef[] = [
@@ -412,27 +465,31 @@ export function getPerkLevel(state: GameState, id: string): number {
 }
 
 export function getMaxCharges(state: GameState): number {
-  return BASE_MAX_CHARGES + Math.min(3, getPerkLevel(state, 'overflowingCasks'));
+  return BASE_MAX_CHARGES + Math.min(6, getPerkLevel(state, 'overflowingCasks'));
 }
 
 export function getGoldenHourDurationSeconds(state: GameState): number {
-  return GOLDEN_HOUR_BASE_SECONDS + Math.min(5, getPerkLevel(state, 'longGoldenHour')) * 10;
+  return GOLDEN_HOUR_BASE_SECONDS + Math.min(10, getPerkLevel(state, 'longGoldenHour')) * 10;
+}
+
+export function getGoldenHourMultiplier(state: GameState): number {
+  return 2 + Math.min(8, getPerkLevel(state, 'goldenLegacy')) * 0.25;
 }
 
 export function getOfflineCapSeconds(state: GameState): number {
-  return BASE_OFFLINE_CAP_SECONDS + Math.min(4, getPerkLevel(state, 'patronMemory')) * 12 * 3600;
+  return BASE_OFFLINE_CAP_SECONDS + Math.min(8, getPerkLevel(state, 'patronMemory')) * 12 * 3600;
 }
 
 export function getRenownMultiplier(state: GameState): number {
-  return 1 + Math.min(5, getPerkLevel(state, 'royalRenown')) * 0.10;
+  return 1 + Math.min(8, getPerkLevel(state, 'royalRenown')) * 0.10;
 }
 
 export function getMenuPerkMultiplier(state: GameState): number {
-  return 1 + Math.min(10, getPerkLevel(state, 'legendaryCellar')) * 0.06;
+  return 1 + Math.min(20, getPerkLevel(state, 'legendaryCellar')) * 0.06;
 }
 
 export function getBalladMultiplier(state: GameState): number {
-  return 1 + BALLAD_PASSIVE_BONUS * Math.sqrt(state.balladsTotalEarned) + 0.12 * Math.min(15, getPerkLevel(state, 'eternalTaproom'));
+  return 1 + BALLAD_PASSIVE_BONUS * Math.sqrt(state.balladsTotalEarned) * (1 + 0.12 * Math.min(25, getPerkLevel(state, 'eternalTaproom')));
 }
 
 export function nextCost(baseCost: number, growth: number, level: number): number {
@@ -482,7 +539,7 @@ export function baseIncome(state: GameState): number {
 }
 
 export function computeIncome(state: GameState, now: number): IncomeBreakdown {
-  const goldenHourMult = state.goldenHourUntil > now ? 2 : 1;
+  const goldenHourMult = state.goldenHourUntil > now ? getGoldenHourMultiplier(state) : 1;
   const buffMult = state.activeBuff && state.activeBuff.until > now ? state.activeBuff.mult : 1;
   const base = baseIncome(state);
   return {
@@ -612,7 +669,7 @@ export function accrue(state: GameState, now: number): void {
       const b = points[i + 1] ?? to;
       if (b <= a) continue;
       let mult = 1;
-      if (goldenUntil > a) mult *= 2;
+      if (goldenUntil > a) mult *= getGoldenHourMultiplier(state);
       if (buff && buff.until > a) mult *= buff.mult;
       earned += baseRate * mult * ((b - a) / 1000);
     }
@@ -1036,6 +1093,7 @@ export interface GameSnapshot {
     goldenHourActive: boolean;
     goldenHourRemainingSec: number;
     goldenHourDurationSec: number;
+    goldenHourMult: number;
     tapReward: number;
   };
   activeBuff: { label: string; mult: number; remainingSec: number; until: number } | null;
@@ -1178,6 +1236,7 @@ export function getSnapshot(state: GameState, now: number): GameSnapshot {
       goldenHourActive: goldenActive,
       goldenHourRemainingSec: goldenRemaining,
       goldenHourDurationSec: getGoldenHourDurationSeconds(state),
+      goldenHourMult: getGoldenHourMultiplier(state),
       tapReward: income.total * TAP_REWARD_SECONDS,
     },
     activeBuff,

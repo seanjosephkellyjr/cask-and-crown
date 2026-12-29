@@ -2,7 +2,7 @@
 
 A persistent pixel-art medieval tavernkeeper idle saga for OpenChamber. You run **The Cask & Crown**, a humble alehouse at dusk, and keep pouring while you work on your projects. Leave OpenChamber, come back minutes, hours or days later, and your patrons have kept the trade going.
 
-The saga follows one long career: grow rooms, staff, menu and renown, answer travellers at the door, keep a daily streak, pass the crown to earn ballads and unlock Legend Ledger perks, and climb thirteen ranks from Humble Alekeeper to Greatest Tavernkeeper in All Existence.
+The saga follows one long career: grow rooms, staff, menu and renown, answer travellers at the door, keep a daily streak, pass the crown to earn ballads and unlock Legend Ledger perks, and climb twenty-five ranks from Humble Alekeeper to Greatest Tavernkeeper in All Existence — ending in crowns beyond 10 sextillion.
 
 ## Install
 
@@ -31,16 +31,16 @@ Where to find it after enabling:
 ## What is in the tavern
 
 - **Pixel scene and pixel UI**: a generated dusk exterior scene with animated walking patrons, bartender, steam, crown and spark; pixel icons for every room, staff role, recipe, fame channel and perk; parchment cards, wood title bars, copper pixel frames and a night-slate background.
-- **Rooms**: Taproom, Courtyard Tables, Hearth Kitchen, Brewery, Wine Cellar, Banquet Hall, Grand Lodge and Royal Pavilion.
-- **Staff**: Tapsters, Cooks, Minstrels and Stewards, each adding a percentage to staff speed.
-- **Menu**: nine recipes from House Ale to Legendary Vintage, multiplying menu value.
-- **Renown**: six fame channels from Hanging Sign to Royal Charter.
+- **Rooms**: twenty-three rooms from the Taproom, Courtyard Tables, Hearth Kitchen, Brewery, Wine Cellar, Banquet Hall, Grand Lodge and Royal Pavilion through the Gilded Gallery, Crown Conservatory, Royal Menagerie, Starlit Observatory, Celestial Sanctum, Realm-Spanning Hall, Hall of Eternal Legends, Pavilion of All Existence, Banquet of the Cosmos, Cellar of Infinite Vintages, Hall of Every Feast, Tavern of All Existence, Pantry Beyond Time, The First Pour Singularity and The Eternal Taproom.
+- **Staff**: twelve roles from Tapsters, Cooks, Minstrels and Stewards up to Stewards of All Existence, each adding a percentage to staff speed.
+- **Menu**: nineteen recipes from House Ale to Absolute Vintage, multiplying menu value.
+- **Renown**: thirteen fame channels from Hanging Sign to Transcendent Renown.
 - **Active play**: fresh casks (tap charges regenerate over time), a buzz meter that triggers Golden Hour (double income for a timed window), and the daily First Pour with a streak reward.
 - **Travellers**: opportunities arrive at the door every few minutes with up to three choices; choices can spend or earn crowns, risk stock, or apply a temporary income boost.
-- **Passing the crown**: prestige resets the current run's rooms, staff, menu and renown while keeping career rank, banked ballads and Legend Ledger perks. Ballads add a passive multiplier to every pour and unlock perks such as Patron Memory (longer offline welcome), Overflowing Casks (extra keg charges), Long Golden Hour, Royal Renown and Legendary Cellar.
+- **Passing the crown**: prestige resets the current run's rooms, staff, menu and renown while keeping career rank, banked ballads and Legend Ledger perks. Ballads add a passive multiplier to every pour and unlock seven Legend Ledger perks: Eternal Taproom, Patron Memory (longer offline welcome), Overflowing Casks (extra keg charges), Long Golden Hour, Royal Renown, Legendary Cellar and Golden Legacy (stronger Golden Hour).
 - **Idle persistence**: income accrues while you are away, capped at 24 hours by default and extended by Patron Memory. Returning after a minute or more shows a welcome summary. A local calendar-day daily pour keeps a max-seven-day streak.
 
-The balance target is roughly 15–20 hours of optimized idle play to reach the final rank, and comfortably multi-day for casual play. A first crown passing becomes available after roughly 9–16 minutes of active/idle trade. `scripts/balance.ts` simulates the progression.
+The balance target is roughly 46 hours of continuous idle trade (about two days, advancing across daily visits thanks to the offline welcome) to reach the final rank, or roughly 14 hours with steady active tapping. A first crown passing becomes available after roughly 8–12 minutes of idle trade. The simulated progression spreads all 67 unlocks across the first five hours and then keeps climbing through absurd crown milestones to 1e21. `scripts/balance.ts` simulates the progression.
 
 ## Storage and runtime design
 

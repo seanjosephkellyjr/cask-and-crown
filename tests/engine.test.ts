@@ -1,14 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { formatGold } from '../shared/format.ts';
 import {
   BASE_MAX_CHARGES,
   DAILY_REWARD_SECONDS,
   EVENT_EXPIRE_MS,
   EVENT_FIRST_DELAY_MS,
   EVENT_INTERVAL_MS,
+  FACILITIES,
+  FAME,
   KEG_REGEN_MS,
   MENU,
   PERKS,
   PRESTIGE_BASE,
+  PRESTIGE_EXPONENT,
+  RANKS,
+  STAFF,
   TAP_REWARD_SECONDS,
   accrue,
   ascend,
@@ -24,6 +30,7 @@ import {
   facilityOutput,
   getBalladMultiplier,
   getGoldenHourDurationSeconds,
+  getGoldenHourMultiplier,
   getMaxCharges,
   getMenuPerkMultiplier,
   getOfflineCapSeconds,
@@ -62,7 +69,7 @@ describe('fresh tavern', () => {
     expect(s.gold).toBe(0);
     expect(s.facilities.taproom).toBe(3);
     expect(s.menu.mead).toBe(1);
-    expect(s.perks.patronMemory).toBe(4);
+    expect(s.perks.patronMemory).toBe(8);
     expect(s.kegCharges).toBe(BASE_MAX_CHARGES);
     expect(s.lastAccruedAt).toBe(T0);
     expect(s.staff.tapster).toBe(0);
@@ -200,7 +207,7 @@ describe('buying rooms, staff, menu and fame', () => {
     expect(buyUpgrade(s, 'menu', 'stew', T0).ok).toBe(true);
     expect(s.menu.stew).toBe(1);
     expect(getSnapshot(s, T0).incomeBreakdown.menuMult).toBeCloseTo(1.08 * 1.08);
-    expect(MENU.length).toBe(9);
+    expect(MENU.length).toBe(19);
   });
 
   test('fame upgrades add to renown multiplier', () => {
@@ -324,6 +331,8 @@ describe('travellers and event boosts', () => {
 
   test('answering a traveller applies gold and buff and consumes the event', () => {
     const s = fresh();
+    // Exclude the one event without a free reward choice so the assertion is deterministic.
+    s.lastEventDefId = 'hop-blight';
     accrue(s, T0 + EVENT_FIRST_DELAY_MS);
     const active = s.activeEvent!;
     const eventDef = getSnapshot(s, T0 + EVENT_FIRST_DELAY_MS).event!;
@@ -362,10 +371,12 @@ describe('passing the crown and Legend Ledger', () => {
     s.runLifetimeGold = PRESTIGE_BASE;
     expect(computeBalladsEarned(s)).toBe(1);
     s.runLifetimeGold = PRESTIGE_BASE * 8;
-    expect(computeBalladsEarned(s)).toBe(2);
+    const baseEight = Math.floor(Math.pow(8, PRESTIGE_EXPONENT));
+    expect(baseEight).toBeGreaterThan(2);
+    expect(computeBalladsEarned(s)).toBe(baseEight);
     s.perks.royalRenown = 2;
     expect(getRenownMultiplier(s)).toBeCloseTo(1.2);
-    expect(computeBalladsEarned(s)).toBe(2);
+    expect(computeBalladsEarned(s)).toBe(Math.floor(Math.pow(8, PRESTIGE_EXPONENT) * 1.2));
   });
 
   test('career gate needs the base stake and 10% of banked career crowns', () => {
@@ -450,21 +461,74 @@ describe('passing the crown and Legend Ledger', () => {
     s.ballads = 1_000;
     expect(buyPerk(s, 'overflowingCasks', T0).ok).toBe(true);
     expect(getMaxCharges(s)).toBe(BASE_MAX_CHARGES + 1);
-    s.perks.overflowingCasks = 3;
-    expect(getMaxCharges(s)).toBe(BASE_MAX_CHARGES + 3);
+    s.perks.overflowingCasks = 6;
+    expect(getMaxCharges(s)).toBe(BASE_MAX_CHARGES + 6);
     expect(buyPerk(s, 'overflowingCasks', T0).ok).toBe(false);
 
     s.perks.longGoldenHour = 5;
     expect(getGoldenHourDurationSeconds(s)).toBe(45 + 50);
+    s.perks.longGoldenHour = 10;
+    expect(getGoldenHourDurationSeconds(s)).toBe(45 + 100);
+    expect(buyPerk(s, 'longGoldenHour', T0).ok).toBe(false);
+
     s.perks.legendaryCellar = 3;
     expect(getMenuPerkMultiplier(s)).toBeCloseTo(1.18);
-    expect(PERKS.length).toBe(6);
+    s.perks.legendaryCellar = 20;
+    expect(getMenuPerkMultiplier(s)).toBeCloseTo(2.2);
+    expect(buyPerk(s, 'legendaryCellar', T0).ok).toBe(false);
+
+    s.perks.goldenLegacy = 8;
+    expect(getGoldenHourMultiplier(s)).toBeCloseTo(4);
+    expect(buyPerk(s, 'goldenLegacy', T0).ok).toBe(false);
+    s.goldenHourUntil = T0 + 60_000;
+    expect(computeIncome(s, T0).goldenHourMult).toBeCloseTo(4);
+
+    s.perks.patronMemory = 8;
+    expect(getOfflineCapSeconds(s)).toBe(24 * 3600 + 8 * 12 * 3600);
+    expect(buyPerk(s, 'patronMemory', T0).ok).toBe(false);
+
+    s.perks.eternalTaproom = 25;
+    s.balladsTotalEarned = 4;
+    expect(getBalladMultiplier(s)).toBeCloseTo(1 + Math.sqrt(4) * (1 + 0.12 * 25));
+    expect(buyPerk(s, 'eternalTaproom', T0).ok).toBe(false);
+    expect(PERKS.length).toBe(7);
+  });
+
+  test('the expanded saga has late rooms, staff, recipes, renown and absurd ranks', () => {
+    expect(FACILITIES.length).toBe(23);
+    expect(FACILITIES[22]?.id).toBe('eternalhall');
+    expect(FACILITIES[22]?.unlockAt).toBe(1e18);
+    expect(STAFF.length).toBe(12);
+    expect(MENU.length).toBe(19);
+    expect(FAME.length).toBe(13);
+    expect(RANKS.length).toBe(25);
+    expect(RANKS[RANKS.length - 1]?.threshold).toBe(1e21);
+    expect(rankInfo(fresh()).title).toBe('Humble Alekeeper');
+  });
+
+  test('absurd crown totals format with compact suffixes', () => {
+    expect(formatGold(1e12)).toBe('1.00T');
+    expect(formatGold(1e15)).toBe('1.00Qa');
+    expect(formatGold(1e18)).toBe('1.00Qi');
+    expect(formatGold(1e20)).toBe('100Qi');
+    expect(formatGold(1e21)).toBe('1.00Sx');
+    expect(formatGold(1e24)).toBe('1.00Sp');
+    expect(formatGold(1e48)).toBe('1.00Sd');
   });
 
   test('rank progression reaches the final title', () => {
     const s = fresh();
     expect(rankInfo(s).final).toBe(false);
     s.totalLifetimeGold = 100_000_000_000;
+    expect(rankInfo(s).final).toBe(false);
+    expect(rankInfo(s).title).toBe('Crown of Ages');
+    s.totalLifetimeGold = 1e20;
+    expect(rankInfo(s).title).toBe('Steward of All Creation');
+    s.totalLifetimeGold = 2e20;
+    expect(rankInfo(s).title).toBe('Sovereign of Every Age');
+    s.totalLifetimeGold = 5e20;
+    expect(rankInfo(s).title).toBe('Overlord of All Realms');
+    s.totalLifetimeGold = 1e21;
     const r = rankInfo(s);
     expect(r.final).toBe(true);
     expect(r.title).toBe('Greatest Tavernkeeper in All Existence');

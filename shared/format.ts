@@ -1,6 +1,15 @@
 // Shared number and duration formatting for the service and panel.
 
 const SUFFIXES: Array<[string, number]> = [
+  ['Sd', 1e48],
+  ['Qn', 1e45],
+  ['Qd', 1e42],
+  ['Td', 1e39],
+  ['Ud', 1e36],
+  ['Dc', 1e33],
+  ['No', 1e30],
+  ['Oc', 1e27],
+  ['Sp', 1e24],
   ['Sx', 1e21],
   ['Qi', 1e18],
   ['Qa', 1e15],
@@ -25,6 +34,7 @@ function compactParts(value: number, decimalsSmall: boolean): string {
       return `${sign}${scaled.toFixed(digits)}${suffix}`;
     }
   }
+  if (abs > 1e48) return `${sign}${abs.toExponential(2)}`;
   return `${sign}${abs}`;
 }
 
