@@ -4,7 +4,7 @@ import { applyHostReady } from '@openchamber/sdk/ui';
 import { formatDuration, formatGold, formatPercent, formatRate } from '../shared/format.ts';
 import type { GameSnapshot } from '../shared/engine.ts';
 
-type TabId = 'facilities' | 'staff' | 'menu' | 'fame' | 'perks' | 'ascend';
+type TabId = 'facilities' | 'staff' | 'menu' | 'fame' | 'taverns' | 'perks' | 'ascend';
 type UpgradeKind = 'facility' | 'staff' | 'menu' | 'fame';
 interface ApiResult { status: number; data: unknown }
 
@@ -46,6 +46,8 @@ function isSnapshot(value: unknown): value is GameSnapshot {
     Array.isArray(r.menu) &&
     Array.isArray(r.fame) &&
     Array.isArray(r.perks) &&
+    Array.isArray(r.taverns) &&
+    typeof r.game === 'object' &&
     typeof r.rank === 'object' &&
     typeof r.keg === 'object' &&
     typeof r.daily === 'object' &&
@@ -162,7 +164,7 @@ const SKELETON = `
 <div class="buffs" id="buffs"></div>
 <div class="scene-shell pixel-frame">
   <div class="scene-stage" id="scene-stage">
-    <img class="scene-bg" src="./assets/scene.png" alt="Pixel-art view of The Cask &amp; Crown fantasy tavern at dusk">
+    <img class="scene-bg" id="scene-bg" src="./assets/tavern-a.png" alt="Pixel-art view of the Storybook Gabled Cottage tavern at dusk">
     <div class="scene-glow"></div>
     <div class="sp sp-wisp-a"></div>
     <div class="sp sp-wisp-b"></div>
@@ -175,7 +177,7 @@ const SKELETON = `
     <div class="sp sp-spark"></div>
     <div class="sp sp-seated-a"></div>
     <div class="sp sp-seated-b"></div>
-    <div class="scene-caption"><strong>The Cask &amp; Crown</strong><span id="scene-status">Evening trade</span></div>
+    <div class="scene-caption"><strong id="scene-title">Storybook Gabled Cottage</strong><span id="scene-status">Evening trade</span></div>
   </div>
 </div>
 <div class="quick">
@@ -210,6 +212,7 @@ const SKELETON = `
   <button class="tab-btn" data-action="tab" data-tab="staff">Staff</button>
   <button class="tab-btn" data-action="tab" data-tab="menu">Menu</button>
   <button class="tab-btn" data-action="tab" data-tab="fame">Fame</button>
+  <button class="tab-btn" data-action="tab" data-tab="taverns">Taverns</button>
   <button class="tab-btn" data-action="tab" data-tab="perks">Perks</button>
   <button class="tab-btn" data-action="tab" data-tab="ascend">Crown</button>
 </div>
@@ -219,7 +222,7 @@ const SKELETON = `
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.2.0</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.3.0</span></div>
 <div id="modal" class="hidden"></div>
 `;
 
@@ -311,15 +314,17 @@ function renderWelcome(s: GameSnapshot): void {
 
 function spawnTapParticles(reward: number): void {
   const stage = byId<HTMLElement>('scene-stage');
+  const doorCenters: Record<string, number> = { cottage: 46, keep: 45, treehouse: 45, mill: 38, observatory: 43 };
+  const base = doorCenters[stage.dataset.tavern ?? 'cottage'] ?? 44;
   const coin = document.createElement('div');
   coin.className = 'coin-pop';
-  coin.style.left = `${58 + Math.random() * 18}%`;
+  coin.style.left = `${base + Math.random() * 10}%`;
   coin.style.bottom = `${6 + Math.random() * 8}%`;
   stage.appendChild(coin);
   const text = document.createElement('div');
   text.className = 'reward-pop';
   text.textContent = `+${formatGold(reward)}`;
-  text.style.left = `${52 + Math.random() * 16}%`;
+  text.style.left = `${base + Math.random() * 8}%`;
   text.style.bottom = `${20 + Math.random() * 8}%`;
   stage.appendChild(text);
   window.setTimeout(() => coin.remove(), 800);
@@ -379,6 +384,15 @@ function renderHud(s: GameSnapshot): void {
   const fill = byId<HTMLElement>('rank-fill');
   fill.style.width = `${Math.round(Math.max(0, Math.min(1, s.rank.progress)) * 100)}%`;
   const stage = byId<HTMLElement>('scene-stage');
+  const activeTavern = s.taverns.find((tavern) => tavern.active) ?? s.taverns[0];
+  if (activeTavern) {
+    const sceneImg = byId<HTMLImageElement>('scene-bg');
+    const src = `./assets/${activeTavern.scene}.png`;
+    if (sceneImg.getAttribute('src') !== src) sceneImg.setAttribute('src', src);
+    sceneImg.alt = `Pixel-art view of ${activeTavern.name} at dusk`;
+    byId<HTMLElement>('scene-title').textContent = activeTavern.name;
+    stage.dataset.tavern = activeTavern.id;
+  }
   stage.classList.toggle('scene-golden', s.keg.goldenHourActive);
   let sceneStatus = 'Evening trade';
   if (s.keg.goldenHourActive) sceneStatus = `Golden Hour · ${formatMult(s.incomeBreakdown.goldenHourMult)} pours`;
@@ -401,6 +415,9 @@ function renderLedger(s: GameSnapshot): void {
     ledgerRow('Menu multiplier', formatMult(b.menuMult)),
     ledgerRow('Renown multiplier', formatMult(b.fameMult)),
     ledgerRow('Ballad multiplier', formatMult(b.balladMult)),
+    ledgerRow('Tavern multiplier', formatMult(b.tavernMult)),
+    ledgerRow('Active tavern', s.game.activeTavernName),
+    ledgerRow('Venues owned', `${s.taverns.filter((tavern) => tavern.owned).length} of ${s.taverns.length}`),
     ledgerRow('Golden Hour', b.goldenHourMult > 1 ? formatMult(b.goldenHourMult) : '—'),
     ledgerRow('Festival boost', b.buffMult > 1 ? formatMult(b.buffMult) : '—'),
     ledgerRow('Career crowns', formatGold(s.totalLifetimeGold)),
@@ -555,6 +572,47 @@ function fameCards(s: GameSnapshot): string {
   }).join('');
 }
 
+function tavernsCards(s: GameSnapshot): string {
+  return s.taverns.map((tavern) => {
+    const locked = !tavern.unlocked && !tavern.owned;
+    const badge = tavern.owned
+      ? (tavern.active ? '<span class="up-badge owned active-badge">On display</span>' : '<span class="up-badge owned">Owned</span>')
+      : locked ? '<span class="up-badge locked">Locked</span>' : '<span class="up-badge">Ready</span>';
+    const bonusText = tavern.bonus > 0
+      ? `Adds ${formatPercent(tavern.bonus)} to every pour`
+      : 'The beginner tavern — every saga starts here';
+    const effect = tavern.owned
+      ? (tavern.bonus > 0
+        ? `${bonusText}${tavern.active ? ' · now showing in the scene' : ' · bonus applies even while visiting another tavern'}.`
+        : `${bonusText}.`)
+      : locked ? `Unlocks at ${formatGold(tavern.unlockAt)} career crowns.`
+      : `Buying adds ${formatPercent(tavern.bonus)} to every pour permanently.`;
+    let footer = '';
+    if (tavern.owned) {
+      const bonusLabel = tavern.bonus > 0 ? `${formatPercent(tavern.bonus)} bonus` : 'Beginner tavern';
+      footer = tavern.active
+        ? `<span class="up-cost ready">${bonusLabel}</span><button class="buy-btn" disabled>Current tavern</button>`
+        : `<span class="up-cost">${bonusLabel}</span><button class="buy-btn visit-btn" data-action="tavern-select" data-id="${esc(tavern.id)}">Visit tavern</button>`;
+    } else if (locked) {
+      footer = `<span class="up-cost">${formatGold(tavern.unlockAt)} career crowns to unlock</span>`;
+    } else {
+      footer = `<span class="up-cost${tavern.canBuy ? ' ready' : ''}">${formatGold(tavern.cost)} crowns${tavern.canBuy ? '' : ' · not enough crowns'}</span>
+        <button class="buy-btn" data-action="tavern-buy" data-id="${esc(tavern.id)}" ${tavern.canBuy ? '' : 'disabled'}>Buy tavern</button>`;
+    }
+    return `
+      <div class="tavern-card pixel-card${locked ? ' locked' : ''}${tavern.active ? ' active-tavern' : ''}${tavern.owned ? ' owned' : ''}">
+        <div class="tavern-head">
+          <span class="tavern-name">${esc(tavern.name)}</span>
+          ${badge}
+        </div>
+        <img class="tavern-img" src="./assets/${esc(tavern.scene)}.png" alt="${esc(tavern.name)} pixel-art tavern scene">
+        <p class="tavern-blurb">${esc(tavern.blurb)}</p>
+        <div class="tavern-effect${locked ? ' locked-note' : ''}">${esc(effect)}</div>
+        <div class="tavern-footer">${footer}</div>
+      </div>`;
+  }).join('');
+}
+
 function perkEffect(perkId: string, effect: number, s: GameSnapshot): string {
   switch (perkId) {
     case 'eternalTaproom':
@@ -639,7 +697,7 @@ function ascendCard(s: GameSnapshot): string {
         ${cardIcon('prestige', 'Crown')}
         <div class="prestige-title">Pass the Crown</div>
       </div>
-      <p class="prestige-copy">When the crown passes, your rooms, staff, menu and fame begin anew. Career rank, banked ballads and Legend Ledger perks stay with you.</p>
+      <p class="prestige-copy">When the crown passes, your rooms, staff, menu and fame begin anew. Career rank, banked ballads, Legend Ledger perks and the tavern venues you own stay with you.</p>
       ${rows.join('')}
       <button class="prestige-btn" data-action="ascend-open" ${ready ? '' : 'disabled'}>${ready ? `Pass the Crown · +${p.balladsEarned} ballads` : 'Not ready to pass the crown'}</button>
       <div class="prestige-notes">${esc(notes)}</div>
@@ -665,6 +723,10 @@ function renderTabContent(s: GameSnapshot): void {
   } else if (activeTab === 'fame') {
     headHtml = `<span>Renown &amp; reputation</span><strong>Renown ${formatMult(b.fameMult)}</strong>`;
     cardsHtml = fameCards(s);
+  } else if (activeTab === 'taverns') {
+    const owned = s.taverns.filter((tavern) => tavern.owned).length;
+    headHtml = `<span>Venues &amp; scenes · ${owned}/${s.taverns.length} owned · ${esc(s.game.activeTavernName)}</span><strong>Tavern ${formatMult(b.tavernMult)}</strong>`;
+    cardsHtml = tavernsCards(s);
   } else if (activeTab === 'perks') {
     const unlocked = s.ascensions > 0 || s.balladsTotalEarned > 0;
     headHtml = `<span>Legend Ledger · ${s.ballads} ballads</span><strong>${unlocked ? `Ballad ${formatMult(b.balladMult)}` : 'Pass the crown to open'}</strong>`;
@@ -735,7 +797,7 @@ function openAscendModal(): void {
   const p = s.prestige;
   showModal(`
     <div class="modal-title">Pass the Crown?</div>
-    <p class="modal-body">The crown passes and earns <strong>${p.balladsEarned} ballads</strong>. Rooms, staff, menu and renown reset to the humble taproom. Career rank ${formatGold(s.totalLifetimeGold)} crowns, ${s.ballads} banked ballads and Legend Ledger perks remain.</p>
+    <p class="modal-body">The crown passes and earns <strong>${p.balladsEarned} ballads</strong>. Rooms, staff, menu and renown reset to the humble taproom. Career rank ${formatGold(s.totalLifetimeGold)} crowns, ${s.ballads} banked ballads, Legend Ledger perks and your tavern venues remain.</p>
     <div class="modal-actions">
       <button class="modal-btn cancel" data-action="modal-cancel">Not yet</button>
       <button class="modal-btn confirm" data-action="ascend-confirm">Pass the Crown</button>
@@ -745,7 +807,7 @@ function openAscendModal(): void {
 function openResetModal(): void {
   showModal(`
     <div class="modal-title">Reset the whole saga?</div>
-    <p class="modal-body">This clears every crown, career rank, ballad, perk, daily streak and room. The tavern returns to a brand-new saga. This cannot be undone.</p>
+    <p class="modal-body">This clears every crown, career rank, ballad, perk, tavern venue, daily streak and room. The tavern returns to the Storybook Gabled Cottage in a brand-new saga. This cannot be undone.</p>
     <div class="modal-actions">
       <button class="modal-btn cancel" data-action="modal-cancel">Keep my tavern</button>
       <button class="modal-btn confirm danger" data-action="reset-confirm">Reset everything</button>
@@ -793,6 +855,20 @@ async function handlePerk(id: string): Promise<void> {
   await mutate('/perk', { id }, 'That perk could not be learned.');
 }
 
+async function handleTavernBuy(id: string): Promise<void> {
+  const data = await mutate('/tavern/buy', { id }, 'That tavern could not be bought.');
+  if (!data) return;
+  const tavern = snapshot?.taverns.find((entry) => entry.id === id);
+  showFlash(`${tavern?.name ?? 'Tavern'} is yours — now on display.`, false, 3500);
+}
+
+async function handleTavernSelect(id: string): Promise<void> {
+  const data = await mutate('/tavern/select', { id }, 'That tavern could not be visited.');
+  if (!data) return;
+  const tavern = snapshot?.taverns.find((entry) => entry.id === id);
+  showFlash(`Now visiting ${tavern?.name ?? 'that tavern'}.`, false, 3000);
+}
+
 async function handleAscendConfirm(): Promise<void> {
   const data = await mutate('/ascend', {}, 'The crown could not be passed.');
   hideModal();
@@ -805,11 +881,11 @@ async function handleAscendConfirm(): Promise<void> {
 async function handleResetConfirm(): Promise<void> {
   const data = await mutate('/reset', { confirm: 'reset' }, 'The saga could not be reset.');
   hideModal();
-  if (data) showFlash('A fresh saga begins at The Cask & Crown.', false, 3500);
+  if (data) showFlash('A fresh saga begins at the Storybook Gabled Cottage.', false, 3500);
 }
 
 function isTabId(value: unknown): value is TabId {
-  return value === 'facilities' || value === 'staff' || value === 'menu' || value === 'fame' || value === 'perks' || value === 'ascend';
+  return value === 'facilities' || value === 'staff' || value === 'menu' || value === 'fame' || value === 'taverns' || value === 'perks' || value === 'ascend';
 }
 
 function isUpgradeKind(value: unknown): value is UpgradeKind {
@@ -855,6 +931,12 @@ function handleClick(event: Event): void {
   } else if (action === 'perk') {
     const id = target.dataset.id ?? '';
     if (id) void handlePerk(id);
+  } else if (action === 'tavern-buy') {
+    const id = target.dataset.id ?? '';
+    if (id) void handleTavernBuy(id);
+  } else if (action === 'tavern-select') {
+    const id = target.dataset.id ?? '';
+    if (id) void handleTavernSelect(id);
   } else if (action === 'ascend-open') {
     openAscendModal();
   } else if (action === 'reset-open') {

@@ -1654,12 +1654,13 @@ def build_fantasy_icon_svg() -> None:
     (ROOT / "icon.svg").write_text(svg, encoding="utf-8")
 
 def main() -> None:
-    build_fantasy_scene().save(ASSETS / "scene.png")
+    # Tavern scenes live in scripts/build_taverns.py; this script builds the sprite sheet,
+    # textures, crest logo and package icon.
     build_sprites().save(ASSETS / "sprites.png")
     build_fantasy_textures()
     build_fantasy_logo()
     build_fantasy_icon_svg()
-    print("fantasy scene/sprites/textures/logo/icon generated")
+    print("sprites/textures/logo/icon generated")
 
 if __name__ == "__main__":
     main()

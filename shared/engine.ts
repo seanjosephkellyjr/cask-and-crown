@@ -87,6 +87,16 @@ export interface RankDef {
   threshold: number;
 }
 
+export interface TavernDef {
+  id: string;
+  name: string;
+  blurb: string;
+  scene: string;
+  unlockAt: number;
+  cost: number;
+  bonus: number;
+}
+
 export interface EventChoiceDef {
   id: string;
   label: string;
@@ -222,6 +232,17 @@ export const RANKS: RankDef[] = [
   { title: 'Greatest Tavernkeeper in All Existence', threshold: 1e21 },
 ];
 
+// Venues you can buy with crowns. The beginner cottage is the default scene;
+// owning a venue adds a permanent bonus to every pour, and selecting one only
+// changes which scene is displayed.
+export const TAVERNS: TavernDef[] = [
+  { id: 'cottage', name: 'Storybook Gabled Cottage', blurb: 'A crooked-roofed timber cottage with glowing windows, flower boxes and chimney smoke. Every saga begins here.', scene: 'tavern-a', unlockAt: 0, cost: 0, bonus: 0 },
+  { id: 'keep', name: 'Regal Stone Guildhall Keep', blurb: 'A fortified stone guildhall with corner towers, crimson banners, stained glass and an arcane fountain.', scene: 'tavern-b', unlockAt: 250000, cost: 150000, bonus: 0.06 },
+  { id: 'treehouse', name: 'Oakheart Treehouse Tavern', blurb: 'A lantern-lit cabin perched in an ancient oak with carved trunk windows, a wooden deck and glowing crystals.', scene: 'tavern-c', unlockAt: 5000000, cost: 2500000, bonus: 0.08 },
+  { id: 'mill', name: 'River Mill Tavern', blurb: 'A timber mill beside a sunset river, with a turning waterwheel, stone bridge and moored lantern boat.', scene: 'tavern-d', unlockAt: 100000000, cost: 50000000, bonus: 0.10 },
+  { id: 'observatory', name: 'Celestial Observatory Tavern', blurb: 'A copper-domed observatory tower with a telescope, floating lanterns, crystal gardens and auroras beneath a sea of clouds.', scene: 'tavern-e', unlockAt: 100000000000000000, cost: 1000000000000, bonus: 0.14 },
+];
+
 export const EVENTS: EventDef[] = [
   {
     id: 'caravan-feast',
@@ -322,6 +343,8 @@ export interface GameState {
   menu: Record<string, number>;
   fame: Record<string, number>;
   perks: Record<string, number>;
+  taverns: Record<string, boolean>;
+  activeTavern: string;
   kegCharges: number;
   kegRegenAt: number;
   buzz: number;
@@ -346,6 +369,8 @@ export function createInitialState(now: number): GameState {
   facilities.taproom = 1;
   const menu = allZeros(MENU);
   menu.ale = 1;
+  const taverns: Record<string, boolean> = {};
+  for (const def of TAVERNS) taverns[def.id] = def.id === 'cottage';
   const state: GameState = {
     version: STATE_VERSION,
     createdAt: now,
@@ -361,6 +386,8 @@ export function createInitialState(now: number): GameState {
     menu,
     fame: allZeros(FAME),
     perks: allZeros(PERKS),
+    taverns,
+    activeTavern: 'cottage',
     kegCharges: BASE_MAX_CHARGES,
     kegRegenAt: now,
     buzz: 0,
@@ -416,6 +443,14 @@ export function normalizeState(raw: unknown, now: number): GameState {
       state.perks[def.id] = Math.min(def.maxLevel, level);
     }
   }
+  if (r.taverns && typeof r.taverns === 'object') {
+    for (const def of TAVERNS) {
+      state.taverns[def.id] = Boolean((r.taverns as Record<string, unknown>)[def.id]);
+    }
+  }
+  state.taverns.cottage = true;
+  const activeRaw = typeof r.activeTavern === 'string' ? r.activeTavern : 'cottage';
+  state.activeTavern = state.taverns[activeRaw] && TAVERNS.some((def) => def.id === activeRaw) ? activeRaw : 'cottage';
   state.kegCharges = Math.min(getMaxCharges(state), Math.max(0, Math.floor(num(r.kegCharges, BASE_MAX_CHARGES))));
   state.kegRegenAt = num(r.kegRegenAt, now);
   state.buzz = Math.min(BUZZ_THRESHOLD, Math.max(0, Math.floor(num(r.buzz, 0))));
@@ -492,6 +527,15 @@ export function getBalladMultiplier(state: GameState): number {
   return 1 + BALLAD_PASSIVE_BONUS * Math.sqrt(state.balladsTotalEarned) * (1 + 0.12 * Math.min(25, getPerkLevel(state, 'eternalTaproom')));
 }
 
+/** Permanent bonus from every venue you own; selecting a scene does not change it. */
+export function tavernMultiplier(state: GameState): number {
+  let mult = 1;
+  for (const def of TAVERNS) {
+    if (state.taverns[def.id]) mult += def.bonus;
+  }
+  return mult;
+}
+
 export function nextCost(baseCost: number, growth: number, level: number): number {
   return Math.ceil(baseCost * Math.pow(growth, level));
 }
@@ -528,6 +572,7 @@ export interface IncomeBreakdown {
   menuMult: number;
   fameMult: number;
   balladMult: number;
+  tavernMult: number;
   goldenHourMult: number;
   buffMult: number;
   total: number;
@@ -535,7 +580,7 @@ export interface IncomeBreakdown {
 
 /** Income before temporary boosts (Golden Hour and event buffs). */
 export function baseIncome(state: GameState): number {
-  return facilityOutput(state) * staffMultiplier(state) * menuMultiplier(state) * fameMultiplier(state) * getBalladMultiplier(state);
+  return facilityOutput(state) * staffMultiplier(state) * menuMultiplier(state) * fameMultiplier(state) * getBalladMultiplier(state) * tavernMultiplier(state);
 }
 
 export function computeIncome(state: GameState, now: number): IncomeBreakdown {
@@ -548,6 +593,7 @@ export function computeIncome(state: GameState, now: number): IncomeBreakdown {
     menuMult: menuMultiplier(state),
     fameMult: fameMultiplier(state),
     balladMult: getBalladMultiplier(state),
+    tavernMult: tavernMultiplier(state),
     goldenHourMult,
     buffMult,
     total: base * goldenHourMult * buffMult,
@@ -788,7 +834,7 @@ export interface BuyUpgradeResult {
   ok: boolean;
   error?: string;
   cost?: number;
-  kind?: UpgradeKind | 'perk';
+  kind?: UpgradeKind | 'perk' | 'tavern';
   id?: string;
   level?: number;
 }
@@ -857,6 +903,36 @@ export function buyPerk(state: GameState, id: string, now: number): BuyUpgradeRe
   state.ballads -= cost;
   state.perks[id] = level + 1;
   return { ok: true, cost, kind: 'perk', id, level: level + 1 };
+}
+
+/** Buy a permanent venue license with crowns; the newly bought tavern becomes the displayed scene. */
+export function buyTavern(state: GameState, id: string, now: number): BuyUpgradeResult {
+  accrue(state, now);
+  const def = TAVERNS.find((d) => d.id === id);
+  if (!def) return { ok: false, error: 'Unknown tavern.' };
+  if (state.taverns[id]) return { ok: false, error: `${def.name} is already yours.` };
+  if (!isUnlocked(def.unlockAt, state)) return { ok: false, error: `${def.name} unlocks at ${formatGold(def.unlockAt)} career crowns.` };
+  if (state.gold < def.cost) return { ok: false, error: `Not enough crowns — ${def.name} costs ${formatGold(def.cost)}.` };
+  state.gold -= def.cost;
+  state.taverns[id] = true;
+  state.activeTavern = id;
+  return { ok: true, cost: def.cost, kind: 'tavern', id, level: 1 };
+}
+
+export interface SelectTavernResult {
+  ok: boolean;
+  error?: string;
+  id?: string;
+}
+
+/** Switch the displayed tavern scene to any venue you already own. */
+export function selectTavern(state: GameState, id: string, now: number): SelectTavernResult {
+  accrue(state, now);
+  const def = TAVERNS.find((d) => d.id === id);
+  if (!def) return { ok: false, error: 'Unknown tavern.' };
+  if (!state.taverns[id]) return { ok: false, error: `${def.name} is not yours yet.` };
+  state.activeTavern = id;
+  return { ok: true, id };
 }
 
 export interface AscendResult {
@@ -1043,6 +1119,20 @@ export interface SnapshotPerk {
   effect: number;
 }
 
+export interface SnapshotTavern {
+  id: string;
+  name: string;
+  blurb: string;
+  scene: string;
+  owned: boolean;
+  active: boolean;
+  unlocked: boolean;
+  unlockAt: number;
+  cost: number;
+  bonus: number;
+  canBuy: boolean;
+}
+
 export interface SnapshotEventChoice {
   id: string;
   label: string;
@@ -1068,7 +1158,7 @@ export interface GameSnapshot {
   now: number;
   version: number;
   createdAt: number;
-  game: { title: string; tavernName: string };
+  game: { title: string; tavernName: string; activeTavernId: string; activeTavernName: string };
   gold: number;
   incomePerSec: number;
   incomeBreakdown: IncomeBreakdown;
@@ -1083,6 +1173,7 @@ export interface GameSnapshot {
   menu: SnapshotMenu[];
   fame: SnapshotFame[];
   perks: SnapshotPerk[];
+  taverns: SnapshotTavern[];
   keg: {
     charges: number;
     maxCharges: number;
@@ -1189,6 +1280,17 @@ export function getSnapshot(state: GameState, now: number): GameSnapshot {
       effect: def.effect,
     };
   });
+  const taverns: SnapshotTavern[] = TAVERNS.map((def) => {
+    const owned = Boolean(state.taverns[def.id]);
+    const unlocked = isUnlocked(def.unlockAt, state);
+    const active = state.activeTavern === def.id;
+    return {
+      id: def.id, name: def.name, blurb: def.blurb, scene: def.scene,
+      owned, active, unlocked, unlockAt: def.unlockAt, cost: def.cost, bonus: def.bonus,
+      canBuy: !owned && unlocked && state.gold >= def.cost,
+    };
+  });
+  const activeTavernDef = TAVERNS.find((def) => def.id === state.activeTavern) ?? TAVERNS[0]!;
 
   let event: SnapshotEvent | null = null;
   if (state.activeEvent) {
@@ -1211,7 +1313,7 @@ export function getSnapshot(state: GameState, now: number): GameSnapshot {
     now,
     version: state.version,
     createdAt: state.createdAt,
-    game: { title: GAME_TITLE, tavernName: TAVERN_NAME },
+    game: { title: GAME_TITLE, tavernName: TAVERN_NAME, activeTavernId: activeTavernDef.id, activeTavernName: activeTavernDef.name },
     gold: state.gold,
     incomePerSec: income.total,
     incomeBreakdown: income,
@@ -1226,6 +1328,7 @@ export function getSnapshot(state: GameState, now: number): GameSnapshot {
     menu,
     fame,
     perks,
+    taverns,
     keg: {
       charges: state.kegCharges,
       maxCharges,
@@ -1280,7 +1383,7 @@ export function getStatusView(state: GameState, now: number): Record<string, unk
       dot: snap.keg.goldenHourActive ? 'success' : 'accent',
       content: { kind: 'text', text: goldText.slice(0, 200) },
       badge: { label: rankTitle.slice(0, 60), tone: snap.rank.final ? 'success' : 'accent' },
-      tooltip: `Taproom ${formatRate(snap.incomePerSec)}/s${snap.keg.goldenHourActive ? ' · Golden Hour' : ''}${snap.keg.goldenHourActive ? ` · ${formatDuration(snap.keg.goldenHourRemainingSec)} left` : ''}`.slice(0, 200),
+      tooltip: `${snap.game.activeTavernName} ${formatRate(snap.incomePerSec)}/s${snap.keg.goldenHourActive ? ' · Golden Hour' : ''}${snap.keg.goldenHourActive ? ` · ${formatDuration(snap.keg.goldenHourRemainingSec)} left` : ''}`.slice(0, 200),
       actions,
     },
     {

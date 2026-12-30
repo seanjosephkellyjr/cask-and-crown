@@ -16,10 +16,12 @@ import {
   RANKS,
   STAFF,
   TAP_REWARD_SECONDS,
+  TAVERNS,
   accrue,
   ascend,
   baseIncome,
   buyPerk,
+  buyTavern,
   buyUpgrade,
   chooseEvent,
   claimDaily,
@@ -40,7 +42,9 @@ import {
   neededRunGoldForAscend,
   normalizeState,
   rankInfo,
+  selectTavern,
   tap,
+  tavernMultiplier,
   type GameState,
 } from '../shared/engine.ts';
 
@@ -73,6 +77,51 @@ describe('fresh tavern', () => {
     expect(s.kegCharges).toBe(BASE_MAX_CHARGES);
     expect(s.lastAccruedAt).toBe(T0);
     expect(s.staff.tapster).toBe(0);
+    expect(s.activeTavern).toBe('cottage');
+    expect(s.taverns.cottage).toBe(true);
+  });
+
+  test('tavern venues are bought permanently and scenes can be switched freely', () => {
+    const s = fresh();
+    expect(TAVERNS.length).toBe(5);
+    expect(s.activeTavern).toBe('cottage');
+    expect(s.taverns.cottage).toBe(true);
+    expect(tavernMultiplier(s)).toBe(1);
+    expect(getSnapshot(s, T0).game.activeTavernName).toBe('Storybook Gabled Cottage');
+
+    expect(buyTavern(s, 'keep', T0).ok).toBe(false);
+    s.totalLifetimeGold = 250_000;
+    s.gold = 150_000;
+    expect(buyTavern(s, 'keep', T0).ok).toBe(true);
+    expect(s.gold).toBe(0);
+    expect(s.taverns.keep).toBe(true);
+    expect(s.activeTavern).toBe('keep');
+    expect(tavernMultiplier(s)).toBeCloseTo(1.06);
+    expect(computeIncome(s, T0).tavernMult).toBeCloseTo(1.06);
+    expect(baseIncome(s)).toBeCloseTo(2 * 1.06);
+    expect(getSnapshot(s, T0).game.activeTavernName).toBe('Regal Stone Guildhall Keep');
+
+    expect(selectTavern(s, 'cottage', T0).ok).toBe(true);
+    expect(s.activeTavern).toBe('cottage');
+    expect(tavernMultiplier(s)).toBeCloseTo(1.06);
+    expect(selectTavern(s, 'treehouse', T0).ok).toBe(false);
+    expect(buyTavern(s, 'keep', T0).ok).toBe(false);
+    expect(buyTavern(s, 'mystery', T0).ok).toBe(false);
+  });
+
+  test('later venues unlock across the saga with steep crowns costs', () => {
+    const s = fresh();
+    expect(TAVERNS.find((t) => t.id === 'keep')).toMatchObject({ unlockAt: 250_000, cost: 150_000, bonus: 0.06 });
+    expect(TAVERNS.find((t) => t.id === 'treehouse')).toMatchObject({ unlockAt: 5_000_000, cost: 2_500_000, bonus: 0.08 });
+    expect(TAVERNS.find((t) => t.id === 'mill')).toMatchObject({ unlockAt: 100_000_000, cost: 50_000_000, bonus: 0.10 });
+    expect(TAVERNS.find((t) => t.id === 'observatory')).toMatchObject({ unlockAt: 1e17, cost: 1e12, bonus: 0.14 });
+    expect(TAVERNS[TAVERNS.length - 1]?.id).toBe('observatory');
+    const snap = getSnapshot(s, T0);
+    expect(snap.taverns.map((t) => t.scene)).toEqual(['tavern-a', 'tavern-b', 'tavern-c', 'tavern-d', 'tavern-e']);
+    expect(snap.taverns[0]?.active).toBe(true);
+    expect(snap.taverns[0]?.bonus).toBe(0);
+    expect(snap.taverns[4]?.unlocked).toBe(false);
+    expect(snap.incomeBreakdown.tavernMult).toBe(1);
   });
 });
 
@@ -405,6 +454,8 @@ describe('passing the crown and Legend Ledger', () => {
     s.staff.tapster = 3;
     s.menu.mead = 1;
     s.fame.sign = 2;
+    s.taverns.keep = true;
+    s.activeTavern = 'keep';
     const r = ascend(s, T0);
     expect(r.ok).toBe(true);
     expect(r.earned).toBe(1);
@@ -420,6 +471,9 @@ describe('passing the crown and Legend Ledger', () => {
     expect(s.menu.mead).toBe(0);
     expect(s.menu.ale).toBe(1);
     expect(s.fame.sign).toBe(0);
+    expect(s.taverns.keep).toBe(true);
+    expect(s.activeTavern).toBe('keep');
+    expect(tavernMultiplier(s)).toBeCloseTo(1.06);
     expect(s.kegCharges).toBe(BASE_MAX_CHARGES);
 
     expect(buyPerk(s, 'eternalTaproom', T0).ok).toBe(true);

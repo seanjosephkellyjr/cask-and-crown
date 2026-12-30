@@ -2,8 +2,8 @@
 // by payback time, buys menu recipes when worthwhile, and passes the crown
 // at the chosen ballad threshold while spending ballads on income perks.
 import {
-  accrue, ascend, baseIncome, buyPerk, buyUpgrade, computeBalladsEarned, computeIncome,
-  createInitialState, FACILITIES, FAME, MENU, PERKS, STAFF, getSnapshot, nextCost, rankInfo, RANKS,
+  accrue, ascend, baseIncome, buyPerk, buyTavern, buyUpgrade, computeBalladsEarned, computeIncome,
+  createInitialState, FACILITIES, FAME, MENU, PERKS, STAFF, TAVERNS, tavernMultiplier, getSnapshot, nextCost, rankInfo, RANKS,
   tap, type GameState,
 } from '../shared/engine.ts';
 
@@ -28,12 +28,14 @@ interface BotOptions {
   stepMs?: number;
   upgradePaybackSec?: number;
   menuPaybackSec?: number;
+  tavernPaybackSec?: number;
 }
 
 function greedyBot(opts: BotOptions) {
   const stepMs = opts.stepMs ?? 2000;
   const upgradePaybackSec = opts.upgradePaybackSec ?? 1800;
   const menuPaybackSec = opts.menuPaybackSec ?? 7200;
+  const tavernPaybackSec = opts.tavernPaybackSec ?? 259200;
   const activeTap = opts.activeTap ?? false;
   const priority = activeTap
     ? ['royalRenown', 'legendaryCellar', 'eternalTaproom', 'goldenLegacy', 'longGoldenHour', 'overflowingCasks']
@@ -64,6 +66,7 @@ function greedyBot(opts: BotOptions) {
     check('staff', STAFF);
     check('menu', MENU);
     check('fame', FAME);
+    check('tavern', TAVERNS.filter((t) => t.id !== 'cottage'));
   };
 
   while (elapsedMs < limitMs) {
@@ -137,6 +140,19 @@ function greedyBot(opts: BotOptions) {
       if (!r.ok) break;
     }
 
+    // Buy permanent venue licenses when affordable and worthwhile over the horizon.
+    for (const def of TAVERNS) {
+      if (def.id === 'cottage' || state.taverns[def.id]) continue;
+      if (state.totalLifetimeGold < def.unlockAt || state.gold < def.cost) continue;
+      const tm = tavernMultiplier(state);
+      const baseT = baseIncome(state);
+      const inc = def.bonus * (baseT / Math.max(0.0001, tm));
+      const payback = def.cost / Math.max(0.0001, inc);
+      if (payback <= tavernPaybackSec) {
+        buyTavern(state, def.id, t);
+      }
+    }
+
     // Pass the crown once enough ballads are ready, then spend ballads on income perks.
     const earned = computeBalladsEarned(state);
     if (earned >= opts.prestigeAtBallads) {
@@ -173,8 +189,10 @@ function summarize(label: string, opts: BotOptions): void {
   console.log(`\n--- ${label} ---`);
   console.log(`prestiges ${r.prestiges} | firstPrestige ${r.firstPrestigeAt === null ? 'none' : fmtSec(r.firstPrestigeAt)} | final ${r.finalAt === null ? 'not reached' : fmtSec(r.finalAt)}`);
   console.log(`rank ${snap.rank.title} | income ${fmtNum(snap.incomePerSec)}/s | career ${fmtNum(snap.totalLifetimeGold)} | ballads ${snap.ballads}/${snap.balladsTotalEarned}`);
-  console.log(`breakdown rooms ${fmtNum(snap.incomeBreakdown.facilityOutput)} | staff ${snap.incomeBreakdown.staffMult.toFixed(1)}x | menu ${snap.incomeBreakdown.menuMult.toFixed(1)}x | fame ${snap.incomeBreakdown.fameMult.toFixed(1)}x | ballad ${snap.incomeBreakdown.balladMult.toFixed(1)}x`);
-  console.log(`unlocks ${r.unlocks.length}/${FACILITIES.length + STAFF.length + MENU.length + FAME.length}`);
+  console.log(`breakdown rooms ${fmtNum(snap.incomeBreakdown.facilityOutput)} | staff ${snap.incomeBreakdown.staffMult.toFixed(1)}x | menu ${snap.incomeBreakdown.menuMult.toFixed(1)}x | fame ${snap.incomeBreakdown.fameMult.toFixed(1)}x | ballad ${snap.incomeBreakdown.balladMult.toFixed(1)}x | tavern ${snap.incomeBreakdown.tavernMult.toFixed(2)}x`);
+  console.log(`unlocks ${r.unlocks.length}/${FACILITIES.length + STAFF.length + MENU.length + FAME.length + TAVERNS.length - 1}`);
+  console.log(`taverns owned ${snap.taverns.filter((t) => t.owned).map((t) => `${t.name}${t.active ? ' (active)' : ''}`).join(', ')}`);
+  console.log(`tavern unlocks ${r.unlocks.filter((u) => u.kind === 'tavern').map((u) => `${u.name} ${fmtSec(u.atSec)}`).join(' | ')}`);
   const topFacilities = snap.facilities.filter((f) => f.level > 0).sort((a, b) => b.level * b.outputPerLevel - a.level * a.outputPerLevel).slice(0, 5)
     .map((f) => `${f.name} L${f.level} (${fmtNum(f.level * f.outputPerLevel)})`).join(', ');
   console.log(`top rooms ${topFacilities}`);

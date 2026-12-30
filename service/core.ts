@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   ascend,
   buyPerk,
+  buyTavern,
   buyUpgrade,
   chooseEvent,
   claimDaily,
@@ -11,6 +12,7 @@ import {
   getSnapshot,
   getStatusView,
   normalizeState,
+  selectTavern,
   tap,
   accrue,
   type GameState,
@@ -170,6 +172,14 @@ export class GameStore {
     if (pathname === '/perk') {
       const id = typeof body.id === 'string' ? body.id : '';
       return this.finish(buyPerk(this.state, id, now), now);
+    }
+    if (pathname === '/tavern/buy') {
+      const id = typeof body.id === 'string' ? body.id : '';
+      return this.finish(buyTavern(this.state, id, now), now);
+    }
+    if (pathname === '/tavern/select') {
+      const id = typeof body.id === 'string' ? body.id : '';
+      return this.finish(selectTavern(this.state, id, now), now);
     }
     if (pathname === '/ascend') {
       return this.finish(ascend(this.state, now), now);

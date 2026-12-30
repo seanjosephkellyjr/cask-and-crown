@@ -218,6 +218,13 @@ var RANKS = [
   { title: "Overlord of All Realms", threshold: 500000000000000000000 },
   { title: "Greatest Tavernkeeper in All Existence", threshold: 1e21 }
 ];
+var TAVERNS = [
+  { id: "cottage", name: "Storybook Gabled Cottage", blurb: "A crooked-roofed timber cottage with glowing windows, flower boxes and chimney smoke. Every saga begins here.", scene: "tavern-a", unlockAt: 0, cost: 0, bonus: 0 },
+  { id: "keep", name: "Regal Stone Guildhall Keep", blurb: "A fortified stone guildhall with corner towers, crimson banners, stained glass and an arcane fountain.", scene: "tavern-b", unlockAt: 250000, cost: 150000, bonus: 0.06 },
+  { id: "treehouse", name: "Oakheart Treehouse Tavern", blurb: "A lantern-lit cabin perched in an ancient oak with carved trunk windows, a wooden deck and glowing crystals.", scene: "tavern-c", unlockAt: 5000000, cost: 2500000, bonus: 0.08 },
+  { id: "mill", name: "River Mill Tavern", blurb: "A timber mill beside a sunset river, with a turning waterwheel, stone bridge and moored lantern boat.", scene: "tavern-d", unlockAt: 1e8, cost: 50000000, bonus: 0.1 },
+  { id: "observatory", name: "Celestial Observatory Tavern", blurb: "A copper-domed observatory tower with a telescope, floating lanterns, crystal gardens and auroras beneath a sea of clouds.", scene: "tavern-e", unlockAt: 100000000000000000, cost: 1000000000000, bonus: 0.14 }
+];
 var EVENTS = [
   {
     id: "caravan-feast",
@@ -301,6 +308,9 @@ function createInitialState(now) {
   facilities.taproom = 1;
   const menu = allZeros(MENU);
   menu.ale = 1;
+  const taverns = {};
+  for (const def of TAVERNS)
+    taverns[def.id] = def.id === "cottage";
   const state = {
     version: STATE_VERSION,
     createdAt: now,
@@ -316,6 +326,8 @@ function createInitialState(now) {
     menu,
     fame: allZeros(FAME),
     perks: allZeros(PERKS),
+    taverns,
+    activeTavern: "cottage",
     kegCharges: BASE_MAX_CHARGES,
     kegRegenAt: now,
     buzz: 0,
@@ -371,6 +383,14 @@ function normalizeState(raw, now) {
       state.perks[def.id] = Math.min(def.maxLevel, level);
     }
   }
+  if (r.taverns && typeof r.taverns === "object") {
+    for (const def of TAVERNS) {
+      state.taverns[def.id] = Boolean(r.taverns[def.id]);
+    }
+  }
+  state.taverns.cottage = true;
+  const activeRaw = typeof r.activeTavern === "string" ? r.activeTavern : "cottage";
+  state.activeTavern = state.taverns[activeRaw] && TAVERNS.some((def) => def.id === activeRaw) ? activeRaw : "cottage";
   state.kegCharges = Math.min(getMaxCharges(state), Math.max(0, Math.floor(num(r.kegCharges, BASE_MAX_CHARGES))));
   state.kegRegenAt = num(r.kegRegenAt, now);
   state.buzz = Math.min(BUZZ_THRESHOLD, Math.max(0, Math.floor(num(r.buzz, 0))));
@@ -439,6 +459,14 @@ function getMenuPerkMultiplier(state) {
 function getBalladMultiplier(state) {
   return 1 + BALLAD_PASSIVE_BONUS * Math.sqrt(state.balladsTotalEarned) * (1 + 0.12 * Math.min(25, getPerkLevel(state, "eternalTaproom")));
 }
+function tavernMultiplier(state) {
+  let mult = 1;
+  for (const def of TAVERNS) {
+    if (state.taverns[def.id])
+      mult += def.bonus;
+  }
+  return mult;
+}
 function nextCost(baseCost, growth, level) {
   return Math.ceil(baseCost * Math.pow(growth, level));
 }
@@ -469,7 +497,7 @@ function fameMultiplier(state) {
   return mult;
 }
 function baseIncome(state) {
-  return facilityOutput(state) * staffMultiplier(state) * menuMultiplier(state) * fameMultiplier(state) * getBalladMultiplier(state);
+  return facilityOutput(state) * staffMultiplier(state) * menuMultiplier(state) * fameMultiplier(state) * getBalladMultiplier(state) * tavernMultiplier(state);
 }
 function computeIncome(state, now) {
   const goldenHourMult = state.goldenHourUntil > now ? getGoldenHourMultiplier(state) : 1;
@@ -481,6 +509,7 @@ function computeIncome(state, now) {
     menuMult: menuMultiplier(state),
     fameMult: fameMultiplier(state),
     balladMult: getBalladMultiplier(state),
+    tavernMult: tavernMultiplier(state),
     goldenHourMult,
     buffMult,
     total: base * goldenHourMult * buffMult
@@ -769,6 +798,32 @@ function buyPerk(state, id, now) {
   state.perks[id] = level + 1;
   return { ok: true, cost, kind: "perk", id, level: level + 1 };
 }
+function buyTavern(state, id, now) {
+  accrue(state, now);
+  const def = TAVERNS.find((d) => d.id === id);
+  if (!def)
+    return { ok: false, error: "Unknown tavern." };
+  if (state.taverns[id])
+    return { ok: false, error: `${def.name} is already yours.` };
+  if (!isUnlocked(def.unlockAt, state))
+    return { ok: false, error: `${def.name} unlocks at ${formatGold(def.unlockAt)} career crowns.` };
+  if (state.gold < def.cost)
+    return { ok: false, error: `Not enough crowns — ${def.name} costs ${formatGold(def.cost)}.` };
+  state.gold -= def.cost;
+  state.taverns[id] = true;
+  state.activeTavern = id;
+  return { ok: true, cost: def.cost, kind: "tavern", id, level: 1 };
+}
+function selectTavern(state, id, now) {
+  accrue(state, now);
+  const def = TAVERNS.find((d) => d.id === id);
+  if (!def)
+    return { ok: false, error: "Unknown tavern." };
+  if (!state.taverns[id])
+    return { ok: false, error: `${def.name} is not yours yet.` };
+  state.activeTavern = id;
+  return { ok: true, id };
+}
 function ascend(state, now) {
   accrue(state, now);
   const earned = computeBalladsEarned(state);
@@ -961,6 +1016,25 @@ function getSnapshot(state, now) {
       effect: def.effect
     };
   });
+  const taverns = TAVERNS.map((def) => {
+    const owned = Boolean(state.taverns[def.id]);
+    const unlocked = isUnlocked(def.unlockAt, state);
+    const active = state.activeTavern === def.id;
+    return {
+      id: def.id,
+      name: def.name,
+      blurb: def.blurb,
+      scene: def.scene,
+      owned,
+      active,
+      unlocked,
+      unlockAt: def.unlockAt,
+      cost: def.cost,
+      bonus: def.bonus,
+      canBuy: !owned && unlocked && state.gold >= def.cost
+    };
+  });
+  const activeTavernDef = TAVERNS.find((def) => def.id === state.activeTavern) ?? TAVERNS[0];
   let event = null;
   if (state.activeEvent) {
     const def = eventDef(state.activeEvent.defId);
@@ -980,7 +1054,7 @@ function getSnapshot(state, now) {
     now,
     version: state.version,
     createdAt: state.createdAt,
-    game: { title: GAME_TITLE, tavernName: TAVERN_NAME },
+    game: { title: GAME_TITLE, tavernName: TAVERN_NAME, activeTavernId: activeTavernDef.id, activeTavernName: activeTavernDef.name },
     gold: state.gold,
     incomePerSec: income.total,
     incomeBreakdown: income,
@@ -995,6 +1069,7 @@ function getSnapshot(state, now) {
     menu,
     fame,
     perks,
+    taverns,
     keg: {
       charges: state.kegCharges,
       maxCharges,
@@ -1047,7 +1122,7 @@ function getStatusView(state, now) {
       dot: snap.keg.goldenHourActive ? "success" : "accent",
       content: { kind: "text", text: goldText.slice(0, 200) },
       badge: { label: rankTitle.slice(0, 60), tone: snap.rank.final ? "success" : "accent" },
-      tooltip: `Taproom ${formatRate(snap.incomePerSec)}/s${snap.keg.goldenHourActive ? " · Golden Hour" : ""}${snap.keg.goldenHourActive ? ` · ${formatDuration(snap.keg.goldenHourRemainingSec)} left` : ""}`.slice(0, 200),
+      tooltip: `${snap.game.activeTavernName} ${formatRate(snap.incomePerSec)}/s${snap.keg.goldenHourActive ? " · Golden Hour" : ""}${snap.keg.goldenHourActive ? ` · ${formatDuration(snap.keg.goldenHourRemainingSec)} left` : ""}`.slice(0, 200),
       actions
     },
     {
@@ -1208,6 +1283,14 @@ class GameStore {
     if (pathname === "/perk") {
       const id = typeof body.id === "string" ? body.id : "";
       return this.finish(buyPerk(this.state, id, now), now);
+    }
+    if (pathname === "/tavern/buy") {
+      const id = typeof body.id === "string" ? body.id : "";
+      return this.finish(buyTavern(this.state, id, now), now);
+    }
+    if (pathname === "/tavern/select") {
+      const id = typeof body.id === "string" ? body.id : "";
+      return this.finish(selectTavern(this.state, id, now), now);
     }
     if (pathname === "/ascend") {
       return this.finish(ascend(this.state, now), now);

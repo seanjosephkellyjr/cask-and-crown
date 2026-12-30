@@ -115,6 +115,55 @@ describe('GameStore routes and persistence', () => {
     expect(invalidJson.status).toBe(400);
   });
 
+  test('tavern venues can be bought, visited and reset cleanly', () => {
+    const dir = tempDir();
+    const statePath = path.join(dir, 'state.json');
+    const day = new Date(2026, 4, 20, 9, 0, 0).getTime();
+    fs.writeFileSync(statePath, JSON.stringify({
+      version: 1, lastAccruedAt: day, gold: 200000, runLifetimeGold: 300000,
+      totalLifetimeGold: 300000, facilities: { taproom: 1 }, menu: { ale: 1 },
+    }), 'utf8');
+    const store = new GameStore(statePath, () => day, () => 0.5);
+
+    const initial = store.handle('GET', '/state', '').body as Record<string, unknown>;
+    const taverns = initial.taverns as Array<Record<string, unknown>>;
+    expect(taverns.length).toBe(5);
+    expect(taverns[0]?.id).toBe('cottage');
+    expect(taverns[0]?.owned).toBe(true);
+    expect(taverns[0]?.active).toBe(true);
+
+    const bought = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'keep' }));
+    expect(bought.status).toBe(200);
+    const boughtBody = bought.body as Record<string, unknown>;
+    expect(boughtBody.ok).toBe(true);
+    expect(boughtBody.cost).toBe(150000);
+    const boughtSnap = boughtBody.snapshot as Record<string, unknown>;
+    expect(boughtSnap.gold).toBe(50000);
+    expect((boughtSnap.game as Record<string, unknown>).activeTavernName).toBe('Regal Stone Guildhall Keep');
+    expect((boughtSnap.incomeBreakdown as Record<string, unknown>).tavernMult).toBeCloseTo(1.06);
+
+    const visitCottage = store.handle('POST', '/tavern/select', JSON.stringify({ id: 'cottage' }));
+    expect(visitCottage.status).toBe(200);
+    expect(((visitCottage.body as Record<string, unknown>).snapshot as Record<string, unknown>).game).toMatchObject({ activeTavernId: 'cottage' });
+
+    const lockedBuy = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'treehouse' }));
+    expect(lockedBuy.status).toBe(409);
+    expect((lockedBuy.body as Record<string, unknown>).error).toContain('unlocks at 5.00M');
+    const lockedVisit = store.handle('POST', '/tavern/select', JSON.stringify({ id: 'treehouse' }));
+    expect(lockedVisit.status).toBe(409);
+    const duplicate = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'keep' }));
+    expect(duplicate.status).toBe(409);
+    const unknown = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'castle-moon' }));
+    expect(unknown.status).toBe(409);
+
+    const reset = store.handle('POST', '/reset', JSON.stringify({ confirm: 'reset' }));
+    expect(reset.status).toBe(200);
+    const resetSnap = (reset.body as Record<string, unknown>).snapshot as Record<string, unknown>;
+    expect((resetSnap.game as Record<string, unknown>).activeTavernId).toBe('cottage');
+    const resetTaverns = resetSnap.taverns as Array<Record<string, unknown>>;
+    expect(resetTaverns.filter((t) => t.owned).map((t) => t.id)).toEqual(['cottage']);
+  });
+
   test('daily claim and reset confirmations', () => {
     const dir = tempDir();
     const statePath = path.join(dir, 'state.json');
