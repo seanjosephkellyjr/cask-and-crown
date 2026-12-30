@@ -1206,8 +1206,6 @@ def build_sprites() -> Image.Image:
         rect(d, 4, 6, 8, 6, cloak)
         rect(d, 5, 7, 2, 3, cloak_hl)
         rect(d, 4, 10, 8, 1, "#b87333")
-        rect(d, 3, 0, 1, 2, "#1a120c")
-        rect(d, 13, 2, 1, 3, "#1a120c")
         boot = "#221710"
         if cheer:
             rect(d, 5, 12, 2, 3, pants)
