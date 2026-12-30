@@ -53,7 +53,7 @@ body {
 
 #app {
   width: 100%;
-  max-width: 640px;
+  max-width: none;
   margin: 0 auto;
   padding: 0.45rem;
   display: flex;
@@ -1826,4 +1826,17 @@ button:focus-visible {
 .up-badge.active-badge {
   background: linear-gradient(to bottom, #ffe08f, var(--amber));
   color: var(--ink);
+}
+
+/* Desktop zoom: fill the rail width instead of stopping at 640px, and scale
+   rem-based text up about 20% so the panel is comfortable on wide screens. */
+@media (min-width: 700px) {
+  html { font-size: 1.0625rem !important; }
+  #app { padding: 0.55rem; gap: 0.55rem; }
+  .scene-caption { font-size: 0.72rem; }
+  .footer-note { font-size: 0.72rem; }
+}
+@media (min-width: 860px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards.taverns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

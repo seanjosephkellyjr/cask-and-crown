@@ -222,7 +222,7 @@ const SKELETON = `
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.3.0</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.3.1</span></div>
 <div id="modal" class="hidden"></div>
 `;
 
@@ -708,6 +708,7 @@ function renderTabContent(s: GameSnapshot): void {
   const head = byId<HTMLElement>('tab-head');
   const panel = byId<HTMLElement>('tab-panel');
   head.classList.remove('hidden');
+  panel.classList.toggle('taverns-grid', activeTab === 'taverns');
   const b = s.incomeBreakdown;
   let headHtml = '';
   let cardsHtml = '';

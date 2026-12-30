@@ -131,27 +131,28 @@ describe('GameStore routes and persistence', () => {
     expect(taverns[0]?.id).toBe('cottage');
     expect(taverns[0]?.owned).toBe(true);
     expect(taverns[0]?.active).toBe(true);
+    expect(taverns[1]?.id).toBe('mill');
 
-    const bought = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'keep' }));
+    const bought = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'mill' }));
     expect(bought.status).toBe(200);
     const boughtBody = bought.body as Record<string, unknown>;
     expect(boughtBody.ok).toBe(true);
     expect(boughtBody.cost).toBe(150000);
     const boughtSnap = boughtBody.snapshot as Record<string, unknown>;
     expect(boughtSnap.gold).toBe(50000);
-    expect((boughtSnap.game as Record<string, unknown>).activeTavernName).toBe('Regal Stone Guildhall Keep');
+    expect((boughtSnap.game as Record<string, unknown>).activeTavernName).toBe('River Mill Tavern');
     expect((boughtSnap.incomeBreakdown as Record<string, unknown>).tavernMult).toBeCloseTo(1.06);
 
     const visitCottage = store.handle('POST', '/tavern/select', JSON.stringify({ id: 'cottage' }));
     expect(visitCottage.status).toBe(200);
     expect(((visitCottage.body as Record<string, unknown>).snapshot as Record<string, unknown>).game).toMatchObject({ activeTavernId: 'cottage' });
 
-    const lockedBuy = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'treehouse' }));
+    const lockedBuy = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'keep' }));
     expect(lockedBuy.status).toBe(409);
     expect((lockedBuy.body as Record<string, unknown>).error).toContain('unlocks at 5.00M');
-    const lockedVisit = store.handle('POST', '/tavern/select', JSON.stringify({ id: 'treehouse' }));
+    const lockedVisit = store.handle('POST', '/tavern/select', JSON.stringify({ id: 'keep' }));
     expect(lockedVisit.status).toBe(409);
-    const duplicate = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'keep' }));
+    const duplicate = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'mill' }));
     expect(duplicate.status).toBe(409);
     const unknown = store.handle('POST', '/tavern/buy', JSON.stringify({ id: 'castle-moon' }));
     expect(unknown.status).toBe(409);

@@ -237,9 +237,9 @@ export const RANKS: RankDef[] = [
 // changes which scene is displayed.
 export const TAVERNS: TavernDef[] = [
   { id: 'cottage', name: 'Storybook Gabled Cottage', blurb: 'A crooked-roofed timber cottage with glowing windows, flower boxes and chimney smoke. Every saga begins here.', scene: 'tavern-a', unlockAt: 0, cost: 0, bonus: 0 },
-  { id: 'keep', name: 'Regal Stone Guildhall Keep', blurb: 'A fortified stone guildhall with corner towers, crimson banners, stained glass and an arcane fountain.', scene: 'tavern-b', unlockAt: 250000, cost: 150000, bonus: 0.06 },
-  { id: 'treehouse', name: 'Oakheart Treehouse Tavern', blurb: 'A lantern-lit cabin perched in an ancient oak with carved trunk windows, a wooden deck and glowing crystals.', scene: 'tavern-c', unlockAt: 5000000, cost: 2500000, bonus: 0.08 },
-  { id: 'mill', name: 'River Mill Tavern', blurb: 'A timber mill beside a sunset river, with a turning waterwheel, stone bridge and moored lantern boat.', scene: 'tavern-d', unlockAt: 100000000, cost: 50000000, bonus: 0.10 },
+  { id: 'mill', name: 'River Mill Tavern', blurb: 'A timber mill beside a sunset river, with a turning waterwheel, stone bridge and moored lantern boat.', scene: 'tavern-d', unlockAt: 250000, cost: 150000, bonus: 0.06 },
+  { id: 'keep', name: 'Regal Stone Guildhall Keep', blurb: 'A fortified stone guildhall with corner towers, crimson banners, stained glass and an arcane fountain.', scene: 'tavern-b', unlockAt: 5000000, cost: 2500000, bonus: 0.08 },
+  { id: 'treehouse', name: 'Oakheart Treehouse Tavern', blurb: 'A lantern-lit cabin perched in an ancient oak with carved trunk windows, a wooden deck and glowing crystals.', scene: 'tavern-c', unlockAt: 100000000, cost: 50000000, bonus: 0.10 },
   { id: 'observatory', name: 'Celestial Observatory Tavern', blurb: 'A copper-domed observatory tower with a telescope, floating lanterns, crystal gardens and auroras beneath a sea of clouds.', scene: 'tavern-e', unlockAt: 100000000000000000, cost: 1000000000000, bonus: 0.14 },
 ];
 
