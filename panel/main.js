@@ -307,8 +307,10 @@ ${Hn}`;var es=[[" vigintillion",1e63],[" novemdecillion",1e60],[" octodecillion"
 <div class="buffs" id="buffs"></div>
 <div class="scene-shell pixel-frame">
   <div class="scene-stage" id="scene-stage">
-    <img class="scene-bg" src="./assets/scene.png" alt="Pixel-art view of The Cask &amp; Crown tavern at dusk">
+    <img class="scene-bg" src="./assets/scene.png" alt="Pixel-art view of The Cask &amp; Crown fantasy tavern at dusk">
     <div class="scene-glow"></div>
+    <div class="sp sp-wisp-a"></div>
+    <div class="sp sp-wisp-b"></div>
     <div class="sp sp-patron-a"></div>
     <div class="sp sp-patron-b"></div>
     <div class="sp sp-patron-c"></div>
@@ -362,7 +364,7 @@ ${Hn}`;var es=[[" vigintillion",1e63],[" novemdecillion",1e60],[" octodecillion"
   <summary>Tavern ledger</summary>
   <div class="ledger-body" id="ledger-body"></div>
 </details>
-<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.1.1</span></div>
+<div class="footer-note"><span>Idle trade continues while you work.</span><span>Cask &amp; Crown 1.2.0</span></div>
 <div id="modal" class="hidden"></div>
 `;function rs(e){let t=b("daily-slot"),o='<img class="pixel-icon" src="./assets/icons/daily.png" alt="First pour">';if(e.daily.claimable){t.innerHTML=`
       <div class="daily-card pixel-card">
